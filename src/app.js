@@ -4332,10 +4332,24 @@ function updateSyncIndicator(isSync) {
     }
 }
 
-function safeCreateIcons() {
+let _lucideScheduled = null;
+function safeCreateIcons(targetRoot = null) {
     try {
         if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') {
-            lucide.createIcons();
+            if (targetRoot && targetRoot.nodeType === 1) {
+                lucide.createIcons({ root: targetRoot });
+                return;
+            }
+            if (!_lucideScheduled) {
+                _lucideScheduled = requestAnimationFrame(() => {
+                    _lucideScheduled = null;
+                    try {
+                        lucide.createIcons();
+                    } catch (err) {
+                        console.error("Error creating Lucide icons:", err);
+                    }
+                });
+            }
         }
     } catch (e) {
         console.error("Error creating Lucide icons:", e);
@@ -4421,7 +4435,19 @@ const getApiUrl = (path) => {
     return `${basePath}${path}`;
 };
 
-async function saveStateToServer() {
+let _saveServerTimeout = null;
+async function saveStateToServer(immediate = false) {
+    if (!immediate) {
+        if (_saveServerTimeout) clearTimeout(_saveServerTimeout);
+        _saveServerTimeout = setTimeout(() => {
+            _executeSaveStateToServer();
+        }, 300);
+        return;
+    }
+    await _executeSaveStateToServer();
+}
+
+async function _executeSaveStateToServer() {
     try {
         const response = await fetch(getApiUrl('/api/state'), {
             method: 'POST',
@@ -4551,9 +4577,9 @@ async function init() {
     }
 }
 
-function saveState() {
+function saveState(immediate = false) {
     localStorage.setItem("nexus_crm_multitenant_state", JSON.stringify(state));
-    saveStateToServer();
+    saveStateToServer(immediate);
 }
 
 // Chart Instances
@@ -4596,44 +4622,136 @@ const getDaysSince = (dateStr) => {
     return diffDays <= 1 ? "Hoje/Ontem" : `Há ${diffDays} dias`;
 };
 
-// UI Rendering Functions
-function renderAll() {
+// High-Performance Selective UI Rendering & Dirty-Tracking Engine
+const dirtyViews = new Set();
+function markAllViewsDirty() {
+    ['dashboard', 'contacts', 'kanban', 'customers', 'products', 'tasks', 'proposals', 'contracts', 'calendar', 'finance', 'marketing', 'projects', 'templates', 'documents', 'affiliates', 'users'].forEach(v => dirtyViews.add(v));
+}
+
+function getActiveViewName() {
+    const activeNav = document.querySelector(".nav-item.active");
+    if (activeNav) {
+        const v = activeNav.getAttribute("data-view");
+        if (v) return v;
+    }
+    return localStorage.getItem("nexus_crm_active_view") || "dashboard";
+}
+
+function renderView(viewName) {
+    if (!state.currentEnv) return;
+    dirtyViews.delete(viewName);
+
+    const safeRun = (name, fn) => {
+        try {
+            if (typeof fn === 'function') fn();
+        } catch (err) {
+            console.error(`Error rendering ${name}:`, err);
+        }
+    };
+
+    switch (viewName) {
+        case 'dashboard':
+            safeRun("renderDashboard", renderDashboard);
+            break;
+        case 'contacts':
+            safeRun("renderContacts", renderContacts);
+            break;
+        case 'kanban':
+            safeRun("renderKanban", renderKanban);
+            break;
+        case 'customers':
+            safeRun("renderCustomers", renderCustomers);
+            break;
+        case 'products':
+            safeRun("renderProducts", renderProducts);
+            break;
+        case 'tasks':
+            safeRun("renderTasks", renderTasks);
+            break;
+        case 'proposals':
+            safeRun("renderProposals", renderProposals);
+            break;
+        case 'contracts':
+            safeRun("renderContracts", renderContracts);
+            break;
+        case 'calendar':
+            safeRun("renderCalendar", renderCalendar);
+            break;
+        case 'finance':
+            safeRun("renderFinance", renderFinance);
+            break;
+        case 'marketing':
+            safeRun("renderMarketingAssets", renderMarketingAssets);
+            break;
+        case 'projects':
+            safeRun("renderProjects", renderProjects);
+            break;
+        case 'affiliates':
+            safeRun("renderAffiliates", renderAffiliates);
+            break;
+        case 'templates':
+            safeRun("renderTemplates", renderTemplates);
+            break;
+        case 'documents':
+            safeRun("renderDocuments", renderDocuments);
+            break;
+        case 'users':
+            safeRun("renderUsers", renderUsers);
+            break;
+        default:
+            safeRun("renderDashboard", renderDashboard);
+            break;
+    }
+
+    safeCreateIcons();
+}
+
+// UI Rendering Functions - optimized for zero lag and instant real-time updates
+function renderAll(forceAll = false) {
     if (!state.currentEnv) return;
     
     const safeRun = (name, fn) => {
         try {
-            fn();
+            if (typeof fn === 'function') fn();
         } catch (err) {
             console.error(`Error rendering ${name}:`, err);
         }
     };
 
     safeRun("ensureParanaEcoturismo", ensureParanaEcoturismo);
-    safeRun("renderDashboard", renderDashboard);
-    safeRun("renderContacts", renderContacts);
-    safeRun("renderKanban", renderKanban);
-    safeRun("renderCustomers", renderCustomers);
-    safeRun("renderProducts", renderProducts);
-    safeRun("renderTasks", renderTasks);
-    safeRun("renderProposals", renderProposals);
-    safeRun("renderContracts", renderContracts);
-    safeRun("renderCalendar", renderCalendar);
-    safeRun("renderFinance", renderFinance);
-    safeRun("renderMarketingAssets", renderMarketingAssets);
-    safeRun("renderProjects", renderProjects);
     safeRun("populateContactDropdowns", populateContactDropdowns);
     safeRun("populateConversionProductsDropdown", populateConversionProductsDropdown);
     safeRun("populateEventContactsDropdown", populateEventContactsDropdown);
     safeRun("populateCustomerProductsDropdown", populateCustomerProductsDropdown);
     safeRun("populateUserDropdowns", populateUserDropdowns);
-    safeRun("renderUsers", renderUsers);
-    safeRun("renderTemplates", renderTemplates);
-    safeRun("renderDocuments", renderDocuments);
-    safeRun("renderAffiliates", renderAffiliates);
     safeRun("populateAffiliateDropdowns", populateAffiliateDropdowns);
     safeRun("updateCalendarNotifications", updateCalendarNotifications);
-    
-    safeCreateIcons();
+
+    if (forceAll) {
+        safeRun("renderDashboard", renderDashboard);
+        safeRun("renderContacts", renderContacts);
+        safeRun("renderKanban", renderKanban);
+        safeRun("renderCustomers", renderCustomers);
+        safeRun("renderProducts", renderProducts);
+        safeRun("renderTasks", renderTasks);
+        safeRun("renderProposals", renderProposals);
+        safeRun("renderContracts", renderContracts);
+        safeRun("renderCalendar", renderCalendar);
+        safeRun("renderFinance", renderFinance);
+        safeRun("renderMarketingAssets", renderMarketingAssets);
+        safeRun("renderProjects", renderProjects);
+        safeRun("renderUsers", renderUsers);
+        safeRun("renderTemplates", renderTemplates);
+        safeRun("renderDocuments", renderDocuments);
+        safeRun("renderAffiliates", renderAffiliates);
+        dirtyViews.clear();
+        safeCreateIcons();
+        return;
+    }
+
+    markAllViewsDirty();
+    const curr = getActiveViewName();
+    renderView(curr);
 }
 
 // 1. Dashboard Render
@@ -4647,7 +4765,13 @@ let showFinCharts = true;
 
 window.switchView = function(viewId) {
     const targetItem = document.querySelector(`.nav-item[data-view="${viewId}"]`);
-    if (targetItem) targetItem.click();
+    if (targetItem) {
+        targetItem.click();
+    } else {
+        localStorage.setItem("nexus_crm_active_view", viewId);
+        if (typeof activateViewUI === 'function') activateViewUI(viewId);
+        renderView(viewId);
+    }
 };
 
 window.editInvoiceById = function(id) {
@@ -8367,54 +8491,75 @@ document.getElementById("btnLogout").addEventListener("click", () => {
     document.getElementById("loginForm").reset();
 });
 
-// Navigation & Tab Switching
+// Navigation & Tab Switching with Real-Time Smooth Performance
 const navItems = document.querySelectorAll(".nav-item");
 const views = document.querySelectorAll(".view-section");
+
+function activateViewUI(targetView) {
+    navItems.forEach(nav => {
+        if (nav.getAttribute("data-view") === targetView) {
+            nav.classList.add("active");
+        } else {
+            nav.classList.remove("active");
+        }
+    });
+
+    views.forEach(view => {
+        if (view.id === `${targetView}View`) {
+            view.classList.add("active");
+        } else {
+            view.classList.remove("active");
+        }
+    });
+}
 
 navItems.forEach(item => {
     item.addEventListener("click", () => {
         const targetView = item.getAttribute("data-view");
+        if (!targetView) return;
         localStorage.setItem("nexus_crm_active_view", targetView);
         
-        navItems.forEach(nav => nav.classList.remove("active"));
-        item.classList.add("active");
+        // Immediate visual response
+        activateViewUI(targetView);
 
-        views.forEach(view => {
-            if (view.id === `${targetView}View`) {
-                view.classList.add("active");
-            } else {
-                view.classList.remove("active");
-            }
-        });
-        
-        renderAll();
+        // Render targeted view with priority
+        renderView(targetView);
     });
 });
 
 // Link quick buttons
-document.getElementById("btnViewAllContacts").addEventListener("click", () => {
-    document.querySelector('[data-view="contacts"]').click();
-});
-document.getElementById("btnViewAllTasks").addEventListener("click", () => {
-    document.querySelector('[data-view="tasks"]').click();
-});
+const _el_btnViewAllContacts = document.getElementById("btnViewAllContacts");
+if (_el_btnViewAllContacts) {
+    _el_btnViewAllContacts.addEventListener("click", () => {
+        const target = document.querySelector('[data-view="contacts"]');
+        if (target) target.click();
+    });
+}
+const _el_btnViewAllTasks = document.getElementById("btnViewAllTasks");
+if (_el_btnViewAllTasks) {
+    _el_btnViewAllTasks.addEventListener("click", () => {
+        const target = document.querySelector('[data-view="tasks"]');
+        if (target) target.click();
+    });
+}
 
-// Search input handler
+// Search input handler with smooth micro-debounce to eliminate input lag
+let _globalSearchDebounce = null;
 const searchInput = document.getElementById("globalSearch");
-searchInput.addEventListener("input", () => {
-    const activeTab = document.querySelector(".nav-item.active").getAttribute("data-view");
-    if (activeTab === "contacts") renderContacts();
-    else if (activeTab === "kanban") renderKanban();
-    else if (activeTab === "tasks") renderTasks();
-    else if (activeTab === "dashboard") renderDashboard();
-    else if (activeTab === "customers") renderCustomers();
-    else if (activeTab === "products") renderProducts();
-    else if (activeTab === "proposals") renderProposals();
-    else if (activeTab === "contracts") renderContracts();
-    else if (activeTab === "finance") renderFinance();
-    else if (activeTab === "marketing") renderMarketingAssets();
-    else if (activeTab === "projects") renderProjects();
-});
+if (searchInput) {
+    searchInput.addEventListener("input", () => {
+        if (_globalSearchDebounce) clearTimeout(_globalSearchDebounce);
+        _globalSearchDebounce = setTimeout(() => {
+            requestAnimationFrame(() => {
+                const activeTab = getActiveViewName();
+                if (activeTab === "contacts" && typeof contactsTableState !== 'undefined') {
+                    contactsTableState.currentPage = 1;
+                }
+                renderView(activeTab);
+            });
+        }, 90);
+    });
+}
 
 // Modals Trigger Handlers
 const btnQuickAdd = document.getElementById("btnQuickAddContact");
@@ -13404,18 +13549,19 @@ const bindContactsEngineEvents = () => {
     const statusSelect = document.getElementById('filterStatus');
     const perPageSelect = document.getElementById('contactsPerPageSelect');
 
+    let _contactsSearchDebounce = null;
     const handleSearch = () => {
-        contactsTableState.currentPage = 1;
-        renderContacts();
+        if (_contactsSearchDebounce) clearTimeout(_contactsSearchDebounce);
+        _contactsSearchDebounce = setTimeout(() => {
+            requestAnimationFrame(() => {
+                contactsTableState.currentPage = 1;
+                renderContacts();
+            });
+        }, 90);
     };
 
     if (searchInput) {
         searchInput.oninput = handleSearch;
-        searchInput.onkeyup = handleSearch;
-    }
-    if (globalSearchInput) {
-        globalSearchInput.oninput = handleSearch;
-        globalSearchInput.onkeyup = handleSearch;
     }
     if (nicheSelect) {
         nicheSelect.onchange = handleSearch;

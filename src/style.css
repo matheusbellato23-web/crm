@@ -219,6 +219,11 @@ body {
     font-weight: 500;
     font-size: 13px;
     position: relative;
+    user-select: none;
+}
+
+.nav-item:active {
+    transform: scale(0.98);
 }
 
 .nav-item:hover {
@@ -389,6 +394,11 @@ body {
     border: 1px solid transparent;
     transition: all var(--transition-fast);
     height: 36px;
+    user-select: none;
+}
+
+.btn:active {
+    transform: scale(0.97);
 }
 
 .btn-primary {
@@ -445,16 +455,31 @@ body {
     font-size: 11px;
 }
 
-/* Sections */
+/* Sections with Ultra-Smooth Modern Transitions */
+@keyframes modernViewIn {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .view-section {
     display: none;
     padding: 16px 20px 48px 20px;
     flex-direction: column;
     gap: 14px;
+    opacity: 0;
+    will-change: opacity, transform;
 }
 
 .view-section.active {
     display: flex;
+    opacity: 1;
+    animation: modernViewIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .view-header {
