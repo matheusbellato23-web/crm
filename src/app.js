@@ -236,6 +236,56 @@ const defaultDocuments = [
 
 const defaultTemplates = [
     {
+        id: "tmpl_wa_preco_prazo_baloes",
+        name: "WhatsApp - Preço + Prazo Padrão (Balões Curtos)",
+        channel: "whatsapp",
+        category: "prospecting",
+        subject: "Apresentação de Preço + Prazo",
+        body: "*(Balão 1)*\nPara o seu negócio, nós fazemos o desenvolvimento completo por R$ 400 à vista (ou parcelado no cartão), sem mensalidades abusivas.\n\n*(Balão 2)*\nO prazo padrão de entrega é de 10 a 15 dias úteis, já entregando o site 100% pronto, no ar, integrado direto ao seu WhatsApp e otimizado para o Google.\n\n*(Balão 3)*\nConsigo rodar uma prévia do layout para você ver como ficaria antes de começar. Quer dar uma olhada?",
+        tags: ["whatsapp", "preco", "prazo", "baloes_curtos", "webco"],
+        createdAt: "2026-11-30T06:30:00.000Z"
+    },
+    {
+        id: "tmpl_wa_urgencia_express",
+        name: "WhatsApp - Taxa de Urgência / Fila Express (1 Semana)",
+        channel: "whatsapp",
+        category: "prospecting",
+        subject: "Opção de Entrega Express (1 Semana)",
+        body: "*(Balão 1)*\nConsigo sim! O prazo padrão da nossa fila normal é de 10 a 15 dias úteis.\n\n*(Balão 2)*\nMas temos a opção de Fila Express: com uma taxa adicional de R$ 50 a R$ 100 (dependendo do projeto), colocamos seu site como prioridade máxima e entregamos 100% pronto em até 5 a 7 dias (1 semana).\n\n*(Balão 3)*\nSe você tiver essa pressa, já encaixo o seu briefing na bancada de prioridade hoje mesmo. Faz sentido para você?",
+        tags: ["whatsapp", "urgencia", "express", "prazo", "baloes_curtos"],
+        createdAt: "2026-11-30T06:30:00.000Z"
+    },
+    {
+        id: "tmpl_wa_fu_24h_baloes",
+        name: "WhatsApp - Follow-up 1 (24h após Proposta/Preço)",
+        channel: "whatsapp",
+        category: "followup",
+        subject: "Follow-up 24 horas",
+        body: "*(Balão 1)*\nOlá, {name}! Tudo bem por aí?\n\n*(Balão 2)*\nPassando só para saber se conseguiu dar uma olhada no valor e no prazo que te passei ontem.\n\n*(Balão 3)*\nFicou com alguma dúvida sobre o que está incluso no site ou formas de pagamento?",
+        tags: ["whatsapp", "followup", "24h", "baloes_curtos"],
+        createdAt: "2026-11-30T06:30:00.000Z"
+    },
+    {
+        id: "tmpl_wa_fu_3d_fila",
+        name: "WhatsApp - Follow-up 2 (3 dias - Fila da Semana)",
+        channel: "whatsapp",
+        category: "followup",
+        subject: "Follow-up 3 dias - Grade de Entregas",
+        body: "*(Balão 1)*\nFala, {name}! Como estão as coisas na {company}?\n\n*(Balão 2)*\nEstou organizando aqui a grade de desenvolvimento de sites para as próximas semanas e lembrei do seu projeto.\n\n*(Balão 3)*\nSe quiser garantir a entrega ainda dentro do nosso prazo normal, me avisa para eu segurar sua vaga na fila de produção!",
+        tags: ["whatsapp", "followup", "3dias", "escassez", "baloes_curtos"],
+        createdAt: "2026-11-30T06:30:00.000Z"
+    },
+    {
+        id: "tmpl_wa_fu_breakup_baloes",
+        name: "WhatsApp - Follow-up 3 (7-10 dias - Resgate / Break-up)",
+        channel: "whatsapp",
+        category: "followup",
+        subject: "Follow-up de Encerramento Amigável",
+        body: "*(Balão 1)*\nOlá, {name}! Imagino que a rotina aí na {company} esteja bem corrida.\n\n*(Balão 2)*\nComo não tivemos retorno, estou arquivando temporariamente a sua proposta para não ficar te incomodando por aqui.\n\n*(Balão 3)*\nSe o site ainda fizer sentido para vocês agora, é só me dar um alô. Se preferir deixar para outro momento, sem problemas também!",
+        tags: ["whatsapp", "followup", "resgate", "breakup", "baloes_curtos"],
+        createdAt: "2026-11-30T06:30:00.000Z"
+    },
+    {
         id: "tmpl_wa_oferta_site_400",
         name: "WhatsApp - Oferta Criação de Site R$ 400 (Gráficas & Negócios)",
         channel: "whatsapp",
