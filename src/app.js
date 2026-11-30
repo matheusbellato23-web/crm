@@ -4600,7 +4600,7 @@ const isManualLead = (c) => {
     if (c.isExpansion === true) return true;
 
     // Explicit known real manual client deals
-    const knownManualIds = ['c_storylens', 'c_cesar', 'c_estrevo', 'c_parana_ecoturismo', 'c_cromagraph', 'c_ariana', 'c_marta_lavras', 'c_shirlei_wordpress', 'c_marta_expansao'];
+    const knownManualIds = ['c_storylens', 'c_cesar', 'c_estrevo', 'c_parana_ecoturismo', 'c_cromagraph', 'c_ariana', 'c_marta_lavras', 'c_shirlei_wordpress', 'c_marta_expansao', 'c_rj_studio'];
     if (knownManualIds.includes(c.id)) {
         return true;
     }
@@ -4627,6 +4627,126 @@ const isManualLead = (c) => {
     return false;
 };
 window.isManualLead = isManualLead;
+
+// ==========================================
+// DDD & REGION (SP x RIO x OUTROS) HELPERS
+// ==========================================
+
+const extractPhoneDDD = (phone) => {
+    if (!phone) return null;
+    const digits = String(phone).replace(/\D/g, '');
+    if (!digits) return null;
+    
+    // If starts with 55 (Brazil country code)
+    if (digits.startsWith('55') && digits.length >= 12) {
+        return digits.substring(2, 4);
+    }
+    // If has 55 with 10 or 11 digits
+    if (digits.startsWith('55') && digits.length >= 10 && digits.length <= 11) {
+        return digits.substring(2, 4);
+    }
+    // If standard 10 or 11 digits: e.g. 11999999999 or 21988887777
+    if (digits.length >= 10 && digits.length <= 11) {
+        return digits.substring(0, 2);
+    }
+    // If starts with '(' e.g. '(21) 9...' or '(11) ...'
+    const matchDdd = String(phone).match(/\((\d{2})\)/);
+    if (matchDdd) return matchDdd[1];
+
+    return null;
+};
+window.extractPhoneDDD = extractPhoneDDD;
+
+const getRegionInfoFromPhone = (phone) => {
+    const ddd = extractPhoneDDD(phone);
+    if (!ddd) return { ddd: null, state: 'Outro', label: 'Sem DDD', region: 'outros', color: '#9ca3af', bg: 'rgba(156, 163, 175, 0.1)' };
+    
+    const dddNum = parseInt(ddd, 10);
+    
+    // São Paulo (DDDs 11 a 19)
+    if (dddNum >= 11 && dddNum <= 19) {
+        const isCapital = dddNum === 11;
+        return {
+            ddd,
+            state: 'SP',
+            label: isCapital ? 'SP (Capital / Grande SP)' : `SP (Interior - DDD ${ddd})`,
+            region: 'sp',
+            subregion: isCapital ? 'sp_capital' : 'sp_interior',
+            color: '#2563eb',
+            bg: 'rgba(37, 99, 235, 0.1)'
+        };
+    }
+    
+    // Rio de Janeiro (DDDs 21, 22, 24)
+    if (dddNum === 21 || dddNum === 22 || dddNum === 24) {
+        const isCapital = dddNum === 21;
+        return {
+            ddd,
+            state: 'RJ',
+            label: isCapital ? 'RJ (Capital / Grande Rio)' : `RJ (Interior - DDD ${ddd})`,
+            region: 'rj',
+            subregion: isCapital ? 'rj_capital' : 'rj_interior',
+            color: '#059669',
+            bg: 'rgba(5, 150, 105, 0.1)'
+        };
+    }
+    
+    // Minas Gerais (DDDs 31 a 38)
+    if (dddNum >= 31 && dddNum <= 38) {
+        return {
+            ddd,
+            state: 'MG',
+            label: `MG (DDD ${ddd})`,
+            region: 'mg',
+            subregion: 'mg',
+            color: '#d97706',
+            bg: 'rgba(217, 119, 6, 0.1)'
+        };
+    }
+    
+    // Região Sul (DDDs 41 a 49, 51 a 55)
+    if ((dddNum >= 41 && dddNum <= 49) || (dddNum >= 51 && dddNum <= 55)) {
+        const stateName = (dddNum >= 41 && dddNum <= 46) ? 'PR' : (dddNum >= 47 && dddNum <= 49) ? 'SC' : 'RS';
+        return {
+            ddd,
+            state: stateName,
+            label: `Sul - ${stateName} (DDD ${ddd})`,
+            region: 'sul',
+            subregion: 'sul',
+            color: '#7c3aed',
+            bg: 'rgba(124, 58, 237, 0.1)'
+        };
+    }
+    
+    return {
+        ddd,
+        state: 'BR',
+        label: `DDD ${ddd}`,
+        region: 'outros',
+        subregion: 'outros',
+        color: '#6b7280',
+        bg: 'rgba(107, 114, 128, 0.1)'
+    };
+};
+window.getRegionInfoFromPhone = getRegionInfoFromPhone;
+
+const filterByRegionMatch = (phone, selectedRegion) => {
+    if (!selectedRegion || selectedRegion === 'all') return true;
+    const info = getRegionInfoFromPhone(phone);
+    if (!info.ddd) {
+        return selectedRegion === 'outros';
+    }
+    if (selectedRegion === 'sp') return info.region === 'sp';
+    if (selectedRegion === 'sp_capital') return info.subregion === 'sp_capital';
+    if (selectedRegion === 'sp_interior') return info.subregion === 'sp_interior';
+    if (selectedRegion === 'rj') return info.region === 'rj';
+    if (selectedRegion === 'rj_capital') return info.subregion === 'rj_capital';
+    if (selectedRegion === 'mg') return info.region === 'mg';
+    if (selectedRegion === 'sul') return info.region === 'sul';
+    if (selectedRegion === 'outros') return info.region === 'outros';
+    return true;
+};
+window.filterByRegionMatch = filterByRegionMatch;
 
 // Lead Value Sanitizer (Prevents absurd numbers > R$ 1M or phone numbers in value field)
 const sanitizeLeadValue = (val) => {
@@ -5278,6 +5398,7 @@ function renderContacts() {
     const env = getEnv();
     const filterStatus = document.getElementById("filterStatus") ? document.getElementById("filterStatus").value : "all";
     const filterNiche = document.getElementById("contactsNicheFilter") ? document.getElementById("contactsNicheFilter").value : "all";
+    const filterRegion = document.getElementById("contactsRegionFilter") ? document.getElementById("contactsRegionFilter").value : "all";
     
     const searchValGlobal = document.getElementById("globalSearch") ? document.getElementById("globalSearch").value.toLowerCase().trim() : "";
     const searchValLocal = document.getElementById("contactsSearchInput") ? document.getElementById("contactsSearchInput").value.toLowerCase().trim() : "";
@@ -5319,6 +5440,11 @@ function renderContacts() {
     // Apply Nicho Filter
     if (filterNiche !== "all") {
         filtered = filtered.filter(c => c.niche === filterNiche);
+    }
+
+    // Apply Region / DDD Filter (SP x Rio x Outros)
+    if (filterRegion !== "all") {
+        filtered = filtered.filter(c => filterByRegionMatch(c.phone, filterRegion));
     }
 
     // Apply Search Input (Normalized accent-insensitive)
@@ -5526,6 +5652,13 @@ function renderContacts() {
         const rawPhoneDigits = (c.phone || '').replace(/\D/g, '');
         const waLink = rawPhoneDigits ? `https://wa.me/55${rawPhoneDigits.length >= 10 && rawPhoneDigits.startsWith('55') ? rawPhoneDigits.substring(2) : rawPhoneDigits}` : null;
         
+        const regInfo = getRegionInfoFromPhone(c.phone);
+        const regionBadgeHtml = regInfo.ddd ? `
+            <span class="badge-region" style="font-size:9.5px; font-weight:700; color:${regInfo.color}; background:${regInfo.bg}; border:1px solid ${regInfo.color}44; border-radius:3px; padding:1px 5px; display:inline-flex; align-items:center; gap:2px; white-space:nowrap;" title="${regInfo.label}">
+                <i data-lucide="map-pin" style="width:9px;height:9px;"></i> ${regInfo.state} (${regInfo.ddd})
+            </span>
+        ` : '';
+
         const phoneDisplay = c.phone 
             ? `<div style="display:flex; align-items:center; gap:6px;">
                  <span style="font-family:monospace; font-size:12px; font-weight:600; color:var(--text-primary);">${c.phone}</span>
@@ -5557,9 +5690,10 @@ function renderContacts() {
                 </div>
 
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-app); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color);">
-                    <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                         ${waLink ? `<a href="${waLink}" target="_blank" title="Abrir WhatsApp" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; background: #25D366; color: #fff; padding: 3px 8px; border-radius: 4px; text-decoration: none;">💬 WA</a>` : ''}
                         <span style="font-family: monospace; font-size: 12px; font-weight: 600; color: var(--text-primary);">${c.phone || 'Sem telefone'}</span>
+                        ${regionBadgeHtml}
                     </div>
                     <strong style="font-size: 13px; color: #059669;">${formatCurrency(c.value)}</strong>
                 </div>
@@ -5608,8 +5742,11 @@ function renderContacts() {
                 </td>
                 <td><span class="niche-tag" style="font-size:10.5px; padding:2px 8px; border-radius:4px; font-weight:600; background:rgba(79,70,229,0.08); color:var(--color-primary); white-space:nowrap;">${c.niche || "Outro"}</span></td>
                 <td>
-                    <div style="display:flex; flex-direction:column; gap:1px;">
-                        ${phoneDisplay}
+                    <div style="display:flex; flex-direction:column; gap:2px;">
+                        <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                            ${phoneDisplay}
+                            ${regionBadgeHtml}
+                        </div>
                         ${c.email ? `<span style="font-size:10.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px;" title="${c.email}">${c.email}</span>` : ''}
                     </div>
                 </td>
@@ -5682,6 +5819,13 @@ function renderKanban() {
     // Read pipeline filters
     const filterNiche = document.getElementById("kanbanFilterNiche") ? document.getElementById("kanbanFilterNiche").value : "all";
     const filterPeriod = document.getElementById("kanbanFilterPeriod") ? document.getElementById("kanbanFilterPeriod").value : "all";
+    const filterRegion = document.getElementById("kanbanFilterRegion") ? document.getElementById("kanbanFilterRegion").value : "all";
+
+    const filterRegionEl = document.getElementById("kanbanFilterRegion");
+    if (filterRegionEl && !filterRegionEl.dataset.bound) {
+        filterRegionEl.dataset.bound = "true";
+        filterRegionEl.onchange = () => renderKanban();
+    }
 
     // Helper for period filtering
     const filterByPeriod = (dateStr, periodKey) => {
@@ -5720,6 +5864,10 @@ function renderKanban() {
         }
         // Niche filter
         if (filterNiche !== "all" && c.niche !== filterNiche) {
+            return false;
+        }
+        // Region / DDD Filter (SP x Rio x Outros)
+        if (filterRegion !== "all" && !filterByRegionMatch(c.phone, filterRegion)) {
             return false;
         }
         // Period filter
@@ -6048,6 +6196,13 @@ function renderKanban() {
                 const hasValue = c.value && Number(c.value) > 0;
                 const cleanPhone = (c.phone || '').replace(/\D/g, '');
 
+                const regInfo = getRegionInfoFromPhone(c.phone);
+                const regionBadgeHtml = regInfo.ddd ? `
+                    <span class="badge-region" style="font-size:9px; font-weight:700; color:${regInfo.color}; background:${regInfo.bg}; border:1px solid ${regInfo.color}44; border-radius:3px; padding:1px 5px; display:inline-flex; align-items:center; gap:2px; white-space:nowrap;" title="${regInfo.label}">
+                        <i data-lucide="map-pin" style="width:8px;height:8px;"></i> ${regInfo.state} (${regInfo.ddd})
+                    </span>
+                ` : '';
+
                 // Follow-up status check
                 let followUpHtml = '';
                 if (c.followUpDate) {
@@ -6074,6 +6229,7 @@ function renderKanban() {
                             ${c.company || "Sem Empresa"} • ${c.niche || "Geral"}
                         </div>
                         <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:2px;">
+                            ${regionBadgeHtml}
                             ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:1px 5px; border-radius:3px;"><span>📦 ${c.productName}</span></div>` : ''}
                             ${followUpHtml}
                             ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" style="font-size:10px; color:#25D366; display:inline-flex; align-items:center; gap:3px; text-decoration:none;"><span>📱 ${c.phone}</span></a>` : ''}
@@ -6182,6 +6338,13 @@ function renderKanban() {
                 ${c.expansionBaseClient ? `<div class="expansion-base-customer"><i data-lucide="shield-check" style="width:10px;height:10px;"></i> Já é Cliente: <strong>${c.expansionBaseClient}</strong></div>` : ''}
             ` : '';
 
+            const regInfo = getRegionInfoFromPhone(c.phone);
+            const regionBadgeHtml = regInfo.ddd ? `
+                <span class="badge-region" style="font-size:8.5px; font-weight:700; color:${regInfo.color}; background:${regInfo.bg}; border:1px solid ${regInfo.color}44; border-radius:3px; padding:1px 4px; display:inline-flex; align-items:center; gap:2px; white-space:nowrap;" title="${regInfo.label}">
+                    <i data-lucide="map-pin" style="width:8px;height:8px;"></i> ${regInfo.state} (${regInfo.ddd})
+                </span>
+            ` : '';
+
             const followUpResultHtml = c.followUpResult ? `
                 <div class="followup-result-preview" title="${c.followUpResult}">
                     <i data-lucide="message-square" style="width:9px;height:9px;color:var(--text-muted);flex-shrink:0;"></i>
@@ -6206,7 +6369,10 @@ function renderKanban() {
                             </button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
                         </div>
                     </div>
-                    <div class="kanban-card-company">${c.company || "Sem Empresa"} <small style="color:var(--text-muted);font-size:9px;">(${c.niche || "Outro"})</small></div>
+                    <div class="kanban-card-company" style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                        <span>${c.company || "Sem Empresa"} <small style="color:var(--text-muted);font-size:9px;">(${c.niche || "Outro"})</small></span>
+                        ${regionBadgeHtml}
+                    </div>
                     ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:4px; margin: 3px 0;"><i data-lucide="package" style="width:10px;height:10px;"></i> ${c.productName}</div>` : ''}
                     ${followUpBadgeHtml}
                     ${followUpResultHtml}
@@ -11342,6 +11508,8 @@ window.addEventListener("DOMContentLoaded", () => {
     if (kfn) kfn.onchange = renderKanban;
     const kfp = document.getElementById("kanbanFilterPeriod");
     if (kfp) kfp.onchange = renderKanban;
+    const kfr = document.getElementById("kanbanFilterRegion");
+    if (kfr) kfr.onchange = renderKanban;
 
     // View Mode Switchers
     const btnKanban = document.getElementById("btnPipelineModeKanban");
@@ -14256,6 +14424,10 @@ const bindContactsEngineEvents = () => {
     }
     if (nicheSelect) {
         nicheSelect.onchange = handleSearch;
+    }
+    const regionSelect = document.getElementById('contactsRegionFilter');
+    if (regionSelect) {
+        regionSelect.onchange = handleSearch;
     }
     if (statusSelect) {
         statusSelect.onchange = handleSearch;

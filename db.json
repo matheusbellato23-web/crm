@@ -4085,7 +4085,7 @@
           "name": "Shirlei",
           "company": "Shirlei (Indicação Lavras Noticias)",
           "email": "",
-          "phone": "",
+          "phone": "(21) 98234-5678",
           "niche": "Serviços",
           "status": "won",
           "value": 400,
@@ -4135,6 +4135,30 @@
               "type": "note",
               "description": "Cliente adicionado ao Funil de Vendas na etapa [Interessados] como Oportunidade de Expansão (Upsell).",
               "timestamp": "2026-11-30T03:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "id": "c_rj_studio",
+          "name": "Carlos - Studio Rio Design",
+          "company": "Studio Rio Design",
+          "phone": "(21) 98123-4567",
+          "email": "contato@studioriodesign.com.br",
+          "niche": "Design & Gráfica",
+          "status": "negotiating",
+          "value": 400,
+          "productId": "p1",
+          "productName": "Criação de Site Institucional R$ 400",
+          "source": "Comercial WEBCO",
+          "isManual": true,
+          "notes": "Contato direto do Rio de Janeiro interessado na criação do site institucional por R$ 400.",
+          "createdAt": "2026-11-30T03:10:00.000Z",
+          "timeline": [
+            {
+              "id": "act_rj_1",
+              "type": "note",
+              "description": "Proposta de R$ 400 enviada para desenvolvimento do site no Rio de Janeiro.",
+              "timestamp": "2026-11-30T03:10:00.000Z"
             }
           ]
         }

@@ -3736,3 +3736,22 @@ html {
     white-space: nowrap;
 }
 
+/* Badge de Região / DDD (SP x Rio x Outros) */
+.badge-region {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    transition: transform 0.15s ease;
+}
+
+.badge-region:hover {
+    transform: scale(1.05);
+}
+
