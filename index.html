@@ -2874,19 +2874,41 @@
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="contactValue">Valor Estimado (R$)</label>
-                            <input type="number" id="contactValue" class="form-control" min="0" step="0.01" placeholder="Ex: 3500">
+                            <label for="contactProduct">Produto / Serviço de Interesse</label>
+                            <select id="contactProduct" class="form-control">
+                                <option value="">-- Selecione o Produto / Serviço --</option>
+                            </select>
                         </div>
+                        <div class="form-group">
+                            <label for="contactValue">Valor Estimado (R$)</label>
+                            <input type="number" id="contactValue" class="form-control" min="0" step="0.01" placeholder="Ex: 400">
+                        </div>
+                    </div>
+                    <div class="form-row">
                         <div class="form-group">
                             <label for="contactStatus">Estágio Inicial *</label>
                             <select id="contactStatus" class="form-control" required>
                                 <option value="lead">Novo Lead</option>
                                 <option value="contacted">Contatado</option>
-                                <option value="interested">Interessado</option>
+                                <option value="interested" selected>Interessado</option>
                                 <option value="proposal">Proposta Enviada</option>
                                 <option value="negotiating">Em Negociação</option>
                                 <option value="won">Ganho (Won)</option>
                                 <option value="lost">Perdido (Lost)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactNiche">Nicho do Cliente *</label>
+                            <select id="contactNiche" class="form-control" required>
+                                <option value="Negócio Local">Negócio Local</option>
+                                <option value="SaaS / Startup">SaaS / Startup</option>
+                                <option value="E-commerce">E-commerce</option>
+                                <option value="Serviços">Serviços</option>
+                                <option value="Saúde / Estética">Saúde / Estética</option>
+                                <option value="Infoprodutos">Infoprodutos</option>
+                                <option value="Turismo">Turismo</option>
+                                <option value="Gráfica">Gráfica</option>
+                                <option value="Outro">Outro</option>
                             </select>
                         </div>
                     </div>
@@ -2989,6 +3011,13 @@
                             </div>
                         </div>
                         <div class="detail-item">
+                            <i data-lucide="package"></i>
+                            <div>
+                                <span class="label">Produto de Interesse</span>
+                                <span class="val" id="detailProduct" style="color:var(--color-primary); font-weight:600;">-</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
                             <i data-lucide="tag"></i>
                             <div>
                                 <span class="label">Nicho</span>
@@ -3003,7 +3032,10 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btnSendTemplateToContact" style="margin-top:14px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;">
+                    <button type="button" class="btn btn-success btn-sm" id="btnDetailConvertToCustomer" style="margin-top:14px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:#059669;border-color:#059669;color:#fff;font-weight:600;">
+                        <i data-lucide="user-check" style="width:14px;height:14px;"></i> Virar Cliente (Criar Cliente)
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSendTemplateToContact" style="margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;">
                         <i data-lucide="mail-plus" style="width:14px;height:14px;"></i> Enviar E-mail com Modelo
                     </button>
                 </div>

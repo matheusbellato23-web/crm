@@ -6010,20 +6010,24 @@ function renderKanban() {
                     <div style="min-width:0; flex:1; cursor:pointer;" class="funnel-lead-info-click" title="Clique para ver ficha completa">
                         <strong style="color:var(--text-primary); font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</strong>
                         <div style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.company || "Sem Empresa"} • ${c.niche || "Geral"}</div>
+                        ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:1px 5px; border-radius:3px; margin-top:2px;"><span>📦 ${c.productName}</span></div>` : ''}
                         ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" style="font-size:10px; color:#25D366; display:inline-flex; align-items:center; gap:3px; text-decoration:none; margin-top:2px;"><span>📱 ${c.phone}</span></a>` : ''}
                     </div>
 
                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
-                        <!-- Quick Status inline selector -->
-                        <select class="funnel-quick-status-sel" data-id="${c.id}" style="font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-primary); cursor:pointer; outline:none;" title="Alterar estágio">
-                            <option value="lead" ${c.status === 'lead' ? 'selected' : ''}>Novo Lead</option>
-                            <option value="contacted" ${c.status === 'contacted' ? 'selected' : ''}>Contatado</option>
-                            <option value="interested" ${c.status === 'interested' ? 'selected' : ''}>Interessado</option>
-                            <option value="proposal" ${c.status === 'proposal' ? 'selected' : ''}>Proposta</option>
-                            <option value="negotiating" ${c.status === 'negotiating' ? 'selected' : ''}>Negociação</option>
-                            <option value="won" ${c.status === 'won' ? 'selected' : ''}>Ganho (Won)</option>
-                            <option value="lost" ${c.status === 'lost' ? 'selected' : ''}>Perdido (Lost)</option>
-                        </select>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            ${c.status !== 'won' ? `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente agora" style="padding:2px 6px; font-size:9.5px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px;"><i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente</button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
+                            <!-- Quick Status inline selector -->
+                            <select class="funnel-quick-status-sel" data-id="${c.id}" style="font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-primary); cursor:pointer; outline:none;" title="Alterar estágio">
+                                <option value="lead" ${c.status === 'lead' ? 'selected' : ''}>Novo Lead</option>
+                                <option value="contacted" ${c.status === 'contacted' ? 'selected' : ''}>Contatado</option>
+                                <option value="interested" ${c.status === 'interested' ? 'selected' : ''}>Interessado</option>
+                                <option value="proposal" ${c.status === 'proposal' ? 'selected' : ''}>Proposta</option>
+                                <option value="negotiating" ${c.status === 'negotiating' ? 'selected' : ''}>Negociação</option>
+                                <option value="won" ${c.status === 'won' ? 'selected' : ''}>Ganho (Won)</option>
+                                <option value="lost" ${c.status === 'lost' ? 'selected' : ''}>Perdido (Lost)</option>
+                            </select>
+                        </div>
 
                         <!-- Quick Value Controls -->
                         <div style="display:flex; align-items:center; gap:3px;">
@@ -6086,9 +6090,15 @@ function renderKanban() {
                     <i data-lucide="grip-vertical" style="width:14px; height:14px;"></i>
                 </div>
                 <div class="kanban-card-content">
-                    <h4 class="kanban-card-title">${c.name}</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:4px;">
+                        <h4 class="kanban-card-title" style="margin:0;">${c.name}</h4>
+                        ${c.status !== 'won' ? `<button type="button" class="btn-kanban-convert" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente (Criar Cliente)" style="padding:2px 6px; font-size:9px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px; flex-shrink:0;">
+                            <i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente
+                        </button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
+                    </div>
                     <div class="kanban-card-company">${c.company || "Sem Empresa"} <small style="color:var(--text-muted);font-size:9px;">(${c.niche || "Outro"})</small></div>
-                    <div class="kanban-card-footer" style="display:flex; justify-content:space-between; align-items:center;">
+                    ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:4px; margin: 3px 0;"><i data-lucide="package" style="width:10px;height:10px;"></i> ${c.productName}</div>` : ''}
+                    <div class="kanban-card-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
                         <div style="display:flex; align-items:center; gap:3px;">
                             <span class="kanban-card-value" onclick="event.stopPropagation(); promptEditLeadValue('${c.id}', ${c.value || 0})" title="Clique para editar valor estimado" style="cursor:pointer; display:inline-flex; align-items:center; gap:2px; font-weight:700;">
                                 ${formatCurrency(c.value)} ✏️
@@ -7353,7 +7363,26 @@ function populateContactDropdowns() {
         });
     }
 
+    populateContactProductDropdown();
     populateCustomerContactsMultiselect();
+}
+
+function populateContactProductDropdown() {
+    const env = getEnv();
+    const select = document.getElementById("contactProduct");
+    if (!select) return;
+    const currentVal = select.value;
+    select.innerHTML = `<option value="">-- Nenhum produto selecionado --</option>`;
+    if (env.products && Array.isArray(env.products)) {
+        env.products.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            const recurrenceLabel = p.type === 'monthly' ? '/mês' : (p.type === 'yearly' ? '/ano' : '');
+            opt.innerText = `${p.name} (${formatCurrency(p.price)}${recurrenceLabel})`;
+            select.appendChild(opt);
+        });
+    }
+    if (currentVal) select.value = currentVal;
 }
 
 function populateCustomerContactsMultiselect() {
@@ -7543,7 +7572,9 @@ function openAddContact() {
     document.getElementById("contactForm").reset();
     document.getElementById("contactId").value = "";
     document.getElementById("contactNiche").value = "Negócio Local";
-    if (document.getElementById("contactSource")) document.getElementById("contactSource").value = "Indicação";
+    populateContactProductDropdown();
+    if (document.getElementById("contactProduct")) document.getElementById("contactProduct").value = "";
+    if (document.getElementById("contactSource")) document.getElementById("contactSource").value = "Comercial WEBCO";
     if (document.getElementById("contactReferredBy")) document.getElementById("contactReferredBy").value = "";
     document.getElementById("contactModalTitle").innerText = "Adicionar Contato";
     document.getElementById("contactModal").classList.add("active");
@@ -7554,6 +7585,7 @@ function openEditContact(id) {
     const c = env.contacts.find(x => x.id === id);
     if (!c) return;
 
+    populateContactProductDropdown();
     document.getElementById("contactId").value = c.id;
     document.getElementById("contactName").value = c.name;
     document.getElementById("contactCompany").value = c.company || "";
@@ -7562,10 +7594,17 @@ function openEditContact(id) {
     document.getElementById("contactValue").value = c.value || 0;
     document.getElementById("contactStatus").value = c.status;
     document.getElementById("contactNiche").value = c.niche || "Negócio Local";
+    if (document.getElementById("contactProduct")) {
+        document.getElementById("contactProduct").value = c.productId || "";
+        if (!document.getElementById("contactProduct").value && c.productName) {
+            const p = env.products?.find(x => x.name === c.productName);
+            if (p) document.getElementById("contactProduct").value = p.id;
+        }
+    }
     if (document.getElementById("contactSource")) {
         const srcEl = document.getElementById("contactSource");
         const matchedOpt = Array.from(srcEl.options).find(o => o.value === c.source || (c.source || '').toLowerCase().includes('indicac') && o.value === 'Indicação');
-        srcEl.value = matchedOpt ? matchedOpt.value : 'Agente Comercial';
+        srcEl.value = matchedOpt ? matchedOpt.value : 'Comercial WEBCO';
     }
     if (document.getElementById("contactReferredBy")) document.getElementById("contactReferredBy").value = c.referredBy || "";
     if (document.getElementById("contactAffiliate")) document.getElementById("contactAffiliate").value = c.affiliateId || "";
@@ -7599,6 +7638,9 @@ function openContactDetails(id) {
     document.getElementById("detailPhone").innerText = c.phone || "Não cadastrado";
     document.getElementById("detailValue").innerText = formatCurrency(c.value);
     document.getElementById("detailNiche").innerText = c.niche || "Outro";
+    if (document.getElementById("detailProduct")) {
+        document.getElementById("detailProduct").innerText = c.productName ? `📦 ${c.productName}` : "Nenhum produto selecionado";
+    }
     if (document.getElementById("detailSource")) {
         document.getElementById("detailSource").innerText = `${c.source || "Não informada"}${c.referredBy ? ` (${c.referredBy})` : ""}`;
     }
@@ -7614,6 +7656,14 @@ function openContactDetails(id) {
         btnSendTemplate.onclick = () => {
             document.getElementById("contactDetailsModal").classList.remove("active");
             openSendTemplateModal(null, c.id);
+        };
+    }
+
+    const btnConvertToCust = document.getElementById("btnDetailConvertToCustomer");
+    if (btnConvertToCust) {
+        btnConvertToCust.onclick = () => {
+            document.getElementById("contactDetailsModal").classList.remove("active");
+            openConversionModal(c.id);
         };
     }
 
@@ -8089,12 +8139,23 @@ function openConversionModal(contactId) {
     document.getElementById("conversionContactId").value = c.id;
     
     const select = document.getElementById("conversionProduct");
-    if (env.products.length > 0) {
-        select.value = env.products[0].id;
-        document.getElementById("conversionPrice").value = env.products[0].price;
-        document.getElementById("conversionType").value = env.products[0].type;
+    let targetProduct = null;
+    if (c.productId) {
+        targetProduct = env.products.find(p => p.id === c.productId);
+    }
+    if (!targetProduct && c.productName) {
+        targetProduct = env.products.find(p => p.name === c.productName);
+    }
+    if (!targetProduct && env.products.length > 0) {
+        targetProduct = env.products[0];
+    }
+
+    if (targetProduct) {
+        select.value = targetProduct.id;
+        document.getElementById("conversionPrice").value = c.value && Number(c.value) > 0 ? c.value : targetProduct.price;
+        document.getElementById("conversionType").value = targetProduct.type;
     } else {
-        document.getElementById("conversionPrice").value = c.value;
+        document.getElementById("conversionPrice").value = c.value || 0;
         document.getElementById("conversionType").value = "single";
     }
 
@@ -8672,6 +8733,9 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
     const value = parseFloat(document.getElementById("contactValue").value) || 0;
     const status = document.getElementById("contactStatus").value;
     const niche = document.getElementById("contactNiche").value;
+    const productId = document.getElementById("contactProduct")?.value || '';
+    const matchedProduct = env.products?.find(p => p.id === productId);
+    const productName = matchedProduct ? matchedProduct.name : '';
     const sourceRaw = document.getElementById("contactSource")?.value || 'Comercial WEBCO';
     const referredBy = document.getElementById("contactReferredBy")?.value?.trim() || '';
     const affiliateId = document.getElementById("contactAffiliate")?.value || '';
@@ -8690,6 +8754,8 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
             contact.phone = phone;
             contact.value = value;
             contact.niche = niche;
+            contact.productId = productId;
+            contact.productName = productName;
             contact.source = source;
             contact.referredBy = referredBy;
             if (contact.isManual === undefined) {
@@ -8727,6 +8793,8 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
             value,
             status,
             niche,
+            productId,
+            productName,
             source,
             referredBy,
             ...(affiliateId ? { affiliateId } : {}),
@@ -10671,6 +10739,20 @@ window.addEventListener("DOMContentLoaded", () => {
     const _el_btnCloseDayPreviewOk = document.getElementById("btnCloseDayPreviewOk"); if (_el_btnCloseDayPreviewOk) _el_btnCloseDayPreviewOk.onclick = () => {;
         document.getElementById("dayPreviewModal").classList.remove("active");
     };
+
+    // Contact Product selection helper
+    const cp = document.getElementById("contactProduct");
+    if (cp) {
+        cp.onchange = (e) => {
+            const pId = e.target.value;
+            const env = getEnv();
+            const p = env.products?.find(x => x.id === pId);
+            const valInput = document.getElementById("contactValue");
+            if (p && valInput && (!valInput.value || parseFloat(valInput.value) === 0)) {
+                valInput.value = p.price;
+            }
+        };
+    }
 
     // Pipeline Funnel Filter Binds
     const kfs = document.getElementById("kanbanFilterSource");

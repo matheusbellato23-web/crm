@@ -4051,6 +4051,55 @@
             }
           ],
           "isManual": false
+        },
+        {
+          "id": "c_marta_lavras",
+          "name": "Marta",
+          "company": "Lavras Noticias",
+          "email": "",
+          "phone": "(11) 94700-4876",
+          "niche": "Serviços",
+          "status": "won",
+          "value": 400,
+          "productId": "p1",
+          "productName": "Criação de Site Profissional",
+          "source": "Comercial WEBCO",
+          "isManual": true,
+          "notes": "Fechamento de site por R$ 400 + recorrência de R$ 40/mês. Empresa: Lavras Noticias.",
+          "createdAt": "2026-11-30T05:37:02.999Z",
+          "timeline": [
+            {
+              "id": "act_marta_1",
+              "type": "note",
+              "description": "Venda de site fechada por R$ 400,00 + R$ 40,00/mês de recorrência. Lavras Noticias.",
+              "timestamp": "2026-11-30T05:37:02.999Z"
+            }
+          ]
+        },
+        {
+          "id": "c_shirlei_wordpress",
+          "name": "Shirlei",
+          "company": "Shirlei (Indicação Lavras Noticias)",
+          "email": "",
+          "phone": "",
+          "niche": "Serviços",
+          "status": "won",
+          "value": 400,
+          "productId": "p11",
+          "productName": "Automação & Integração WordPress (Posts)",
+          "source": "Indicação (Marta - Lavras Noticias)",
+          "referredBy": "Marta (Lavras Noticias)",
+          "isManual": true,
+          "notes": "Indicação da Marta (Lavras Noticias). Venda de integração/automação para criar posts no WordPress. Serviço pendente de entrega, mas valor já entrou.",
+          "createdAt": "2026-11-30T05:37:02.999Z",
+          "timeline": [
+            {
+              "id": "act_shirlei_1",
+              "type": "note",
+              "description": "Venda fechada via indicação da Marta (Lavras Noticias). Automação WordPress para criar posts. Valor recebido, entrega pendente.",
+              "timestamp": "2026-11-30T05:37:02.999Z"
+            }
+          ]
         }
       ],
       "documents": [
@@ -4392,6 +4441,42 @@
           "type": "single",
           "status": "active",
           "createdAt": "2026-08-06T12:00:00.000Z"
+        },
+        {
+          "id": "cust_marta_site",
+          "contactId": "c_marta_lavras",
+          "name": "Marta",
+          "company": "Lavras Noticias",
+          "niche": "Serviços",
+          "productName": "Criação de Site Profissional (Lavras Noticias)",
+          "value": 400,
+          "type": "single",
+          "status": "active",
+          "createdAt": "2026-11-30T05:37:02.999Z"
+        },
+        {
+          "id": "cust_marta_recorrencia",
+          "contactId": "c_marta_lavras",
+          "name": "Marta",
+          "company": "Lavras Noticias",
+          "niche": "Serviços",
+          "productName": "Hospedagem & Manutenção Webco (Lavras Noticias)",
+          "value": 40,
+          "type": "monthly",
+          "status": "active",
+          "createdAt": "2026-11-30T05:37:02.999Z"
+        },
+        {
+          "id": "cust_shirlei_automacao",
+          "contactId": "c_shirlei_wordpress",
+          "name": "Shirlei",
+          "company": "Shirlei (Indicação Lavras Noticias)",
+          "niche": "Serviços",
+          "productName": "Automação & Integração WordPress (Posts)",
+          "value": 400,
+          "type": "single",
+          "status": "active",
+          "createdAt": "2026-11-30T05:37:02.999Z"
         }
       ],
       "contracts": [
@@ -4802,6 +4887,22 @@
             "p8"
           ],
           "isCore": true
+        },
+        {
+          "id": "p10",
+          "name": "Hospedagem & Manutenção Webco",
+          "price": 40,
+          "type": "monthly",
+          "cost": 10,
+          "notes": "Recorrência mensal de hospedagem e suporte básico"
+        },
+        {
+          "id": "p11",
+          "name": "Automação & Integração WordPress (Posts)",
+          "price": 400,
+          "type": "single",
+          "cost": 0,
+          "notes": "Integração de automação para publicação de posts no WordPress"
         }
       ],
       "tasks": [
@@ -4828,6 +4929,17 @@
           "dueDate": "2026-10-31",
           "priority": "low",
           "completed": true
+        },
+        {
+          "id": "task_shirlei_entrega",
+          "contactId": "c_shirlei_wordpress",
+          "title": "Entregar Automação WordPress (Posts) - Shirlei",
+          "description": "Implementar e testar integração de automação para criação de posts no WordPress. Cliente indicada pela Marta (Lavras Noticias). Valor já recebido.",
+          "dueDate": "2026-12-03",
+          "priority": "high",
+          "status": "pending",
+          "assignedTo": "Matheus",
+          "createdAt": "2026-11-30T05:37:02.999Z"
         }
       ],
       "templates": [
