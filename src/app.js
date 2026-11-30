@@ -28,6 +28,56 @@ function updateContactLeadValue(contactId, newValue) {
 }
 window.updateContactLeadValue = updateContactLeadValue;
 
+function handleLeadProductChange(contactId, selectedVal) {
+    const env = getEnv();
+    if (!env || !env.contacts) return;
+    const c = env.contacts.find(x => x.id === contactId);
+    if (!c) return;
+
+    if (selectedVal === "__custom__") {
+        const customName = prompt("Digite o nome do produto ou serviço de interesse para este lead:", c.productName || "");
+        if (customName && customName.trim()) {
+            c.productName = customName.trim();
+            c.productId = "p_custom_" + Date.now();
+            saveState();
+            renderAll();
+            showToast(`📦 Produto "${c.productName}" indicado para ${c.name}!`, 'success');
+        } else {
+            renderAll();
+        }
+        return;
+    }
+
+    if (!selectedVal) {
+        c.productId = "";
+        c.productName = "";
+        saveState();
+        renderAll();
+        showToast(`Produto desvinculado de ${c.name}.`, 'info');
+        return;
+    }
+
+    const prod = env.products ? env.products.find(p => p.id === selectedVal) : null;
+    if (prod) {
+        c.productId = prod.id;
+        c.productName = prod.name;
+        if (!c.value || Number(c.value) === 0) {
+            c.value = prod.price;
+        }
+        if (!c.timeline) c.timeline = [];
+        c.timeline.push({
+            id: 'act_' + Date.now(),
+            type: 'note',
+            description: `Produto de interesse definido: [${prod.name}] (${formatCurrency(prod.price)}).`,
+            timestamp: new Date().toISOString()
+        });
+        saveState();
+        renderAll();
+        showToast(`📦 Produto de interesse "${prod.name}" (${formatCurrency(prod.price)}) salvo para ${c.name}!`, 'success');
+    }
+}
+window.handleLeadProductChange = handleLeadProductChange;
+
 function promptEditLeadValue(contactId, currentVal) {
     const newVal = prompt('Digite o novo valor estimado para este lead (R$):', currentVal || '0');
     if (newVal !== null && newVal.trim() !== '') {
@@ -6240,6 +6290,10 @@ function renderKanban() {
 
             displayLeads.forEach(c => {
                 const card = document.createElement("div");
+                const productOptionsHtml = (env.products || []).map(p => {
+                    const isSel = (c.productId === p.id) || (c.productName && c.productName.toLowerCase().trim() === p.name.toLowerCase().trim());
+                    return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)})`;
+                }).join('');
                 const isExp = c.isExpansion === true;
                 card.style = `background:var(--bg-app); border:1px solid ${isExp ? '#8b5cf6' : 'var(--border-color)'}; border-left:4px solid ${isExp ? '#8b5cf6' : 'var(--border-color)'}; border-radius:var(--radius-sm); padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; transition: all 0.2s;`;
                 
@@ -6278,9 +6332,15 @@ function renderKanban() {
                             ${isExp && c.expansionBaseClient ? `<span style="color:#7c3aed; font-weight:600;">Já é Cliente: ${c.expansionBaseClient}</span> • ` : ''}
                             ${c.company || "Sem Empresa"} • ${c.niche || "Geral"}
                         </div>
-                        <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:2px;">
+                        <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:3px;">
                             ${regionBadgeHtml}
-                            ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:1px 5px; border-radius:3px;"><span>📦 ${c.productName}</span></div>` : ''}
+                            <div style="display:inline-flex; align-items:center;" onclick="event.stopPropagation();">
+                                <select class="funnel-quick-product-sel" data-id="${c.id}" style="font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:4px; border:1px solid ${c.productName ? 'rgba(79,70,229,0.35)' : 'var(--border-color)'}; background:${c.productName ? 'rgba(79,70,229,0.08)' : 'var(--bg-card)'}; color:${c.productName ? 'var(--color-primary)' : 'var(--text-muted)'}; cursor:pointer; outline:none; max-width:210px; text-overflow:ellipsis;" title="Clique para indicar ou alterar o produto de interesse deste lead">
+                                    <option value="" ${!c.productName ? 'selected' : ''}>➕ Indicar Produto de Interesse...</option>
+                                    ${productOptionsHtml}
+                                    <option value="__custom__">✏️ Outro Serviço / Personalizado...</option>
+                                </select>
+                            </div>
                             ${followUpHtml}
                             ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" style="font-size:10px; color:#25D366; display:inline-flex; align-items:center; gap:3px; text-decoration:none;"><span>📱 ${c.phone}</span></a>` : ''}
                         </div>
@@ -6321,6 +6381,12 @@ function renderKanban() {
                 `;
 
                 card.querySelector(".funnel-lead-info-click").onclick = () => openContactDetails(c.id);
+                const prodSel = card.querySelector(".funnel-quick-product-sel");
+                if (prodSel) {
+                    prodSel.onchange = (e) => {
+                        handleLeadProductChange(c.id, e.target.value);
+                    };
+                }
 
                 card.querySelector(".funnel-quick-status-sel").onchange = (e) => {
                     updateContactLeadStatus(c.id, e.target.value);
@@ -6356,6 +6422,10 @@ function renderKanban() {
 
         contactsInStage.forEach(c => {
             const card = document.createElement("div");
+            const kanbanProductOptionsHtml = (env.products || []).map(p => {
+                const isSel = (c.productId === p.id) || (c.productName && c.productName.toLowerCase().trim() === p.name.toLowerCase().trim());
+                return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)})`;
+            }).join('');
             card.className = "kanban-card";
             if (c.isExpansion) {
                 card.classList.add("kanban-card-expansion");
@@ -6423,7 +6493,13 @@ function renderKanban() {
                         <span>${c.company || "Sem Empresa"} <small style="color:var(--text-muted);font-size:9px;">(${c.niche || "Outro"})</small></span>
                         ${regionBadgeHtml}
                     </div>
-                    ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:4px; margin: 3px 0;"><i data-lucide="package" style="width:10px;height:10px;"></i> ${c.productName}</div>` : ''}
+                    <div style="margin: 3px 0;" onclick="event.stopPropagation();">
+                        <select class="kanban-card-quick-product-sel" data-id="${c.id}" style="font-size:9.5px; font-weight:600; padding:2px 5px; border-radius:4px; border:1px solid ${c.productName ? 'rgba(79,70,229,0.35)' : 'var(--border-color)'}; background:${c.productName ? 'rgba(79,70,229,0.08)' : 'var(--bg-card)'}; color:${c.productName ? 'var(--color-primary)' : 'var(--text-muted)'}; cursor:pointer; outline:none; width:100%; max-width:100%; text-overflow:ellipsis;" title="Clique para indicar ou alterar o produto de interesse deste lead">
+                            <option value="" ${!c.productName ? 'selected' : ''}>➕ Indicar Produto de Interesse...</option>
+                            ${kanbanProductOptionsHtml}
+                            <option value="__custom__">✏️ Outro Serviço / Personalizado...</option>
+                        </select>
+                    </div>
                     ${followUpBadgeHtml}
                     ${followUpResultHtml}
                     <div class="kanban-card-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
@@ -6443,6 +6519,12 @@ function renderKanban() {
                 </div>
             `;
 
+            const kanbanProdSel = card.querySelector(".kanban-card-quick-product-sel");
+            if (kanbanProdSel) {
+                kanbanProdSel.onchange = (e) => {
+                    handleLeadProductChange(c.id, e.target.value);
+                };
+            }
             card.addEventListener("dragstart", (e) => {
                 e.dataTransfer.setData("text/plain", c.id);
                 card.classList.add("dragging");
