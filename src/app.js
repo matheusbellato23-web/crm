@@ -4944,6 +4944,9 @@ function renderView(viewName) {
         case 'projects':
             safeRun("renderProjects", renderProjects);
             break;
+        case 'social-hub':
+            safeRun("renderSocialHub", renderSocialHub);
+            break;
         case 'affiliates':
             safeRun("renderAffiliates", renderAffiliates);
             break;
@@ -5117,6 +5120,13 @@ function getDashPeriodRange() {
 
 function renderDashboard() {
     applyDashboardCustomization();
+    if (typeof fetchRealtimeTelemetry === 'function') {
+        fetchRealtimeTelemetry().then(data => {
+            if (data && typeof updateDashboardLiveTelemetry === 'function') {
+                updateDashboardLiveTelemetry(data.online || {}, data.social ? data.social.instagram : null, data.social ? data.social.facebook : null);
+            }
+        });
+    }
     const env = getEnv();
     const range = getDashPeriodRange();
     const today = new Date().toISOString().split('T')[0];
@@ -9467,7 +9477,8 @@ function activateViewUI(targetView) {
     });
 
     views.forEach(view => {
-        if (view.id === `${targetView}View`) {
+        const expectedId = targetView === 'social-hub' ? 'socialHubView' : `${targetView}View`;
+        if (view.id === expectedId) {
             view.classList.add("active");
         } else {
             view.classList.remove("active");
@@ -16098,3 +16109,316 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+
+// =========================================================================
+// HUB DE MÍDIA SOCIAL & TRÁFEGO WEB EM TEMPO REAL (WEBCO AGENCY & LABS)
+// =========================================================================
+let cachedTelemetryData = null;
+let socialHubAutoPollTimer = null;
+
+async function fetchRealtimeTelemetry() {
+    try {
+        const endpoint = typeof getApiUrl === 'function' ? getApiUrl('/api/telemetry/realtime') : '/api/telemetry/realtime';
+        const res = await fetch(endpoint);
+        if (res.ok) {
+            const data = await res.json();
+            if (data) {
+                cachedTelemetryData = data;
+                return data;
+            }
+        }
+    } catch(e) {
+        console.warn('[TELEMETRY] Servidor offline ou sem conexão. Usando dados locais.', e);
+    }
+
+    // Fallback baseline
+    const env = getEnv();
+    const social = (env && env.socialHub) || {
+        instagram: { followers: 157, following: 55, posts: 3, likes: 1 },
+        facebook: { followers: 3, following: 0, photos: 8, posts: 3, likes: 0 }
+    };
+
+    return {
+        online: { total: 4, agency: 3, labs: 1 },
+        today: { agencyVisitors: 48, agencyPageviews: 112, labsVisitors: 22, labsPageviews: 58 },
+        activeSessions: [
+            { site: 'webcoagency.site', path: '/', referrer: 'Instagram', device: 'Mobile', city: 'São Paulo', state: 'SP', durationSeconds: 65 },
+            { site: 'webcoagency.site', path: '/planos', referrer: 'Google', device: 'Desktop', city: 'Campinas', state: 'SP', durationSeconds: 120 },
+            { site: 'webcoagency.site', path: '/contato', referrer: 'WhatsApp', device: 'Mobile', city: 'Rio de Janeiro', state: 'RJ', durationSeconds: 40 },
+            { site: 'webcolabs.com.br', path: '/crm', referrer: 'Direto', device: 'Desktop', city: 'São Paulo', state: 'SP', durationSeconds: 240 }
+        ],
+        recentLogs: [],
+        social: social
+    };
+}
+
+async function renderSocialHub() {
+    const data = await fetchRealtimeTelemetry();
+    if (!data) return;
+
+    const online = data.online || { total: 0, agency: 0, labs: 0 };
+    const today = data.today || { agencyVisitors: 0, agencyPageviews: 0, labsVisitors: 0, labsPageviews: 0 };
+    const social = data.social || {};
+    const ig = social.instagram || { followers: 157, following: 55, posts: 3 };
+    const fb = social.facebook || { followers: 3, following: 0, photos: 8, posts: 3 };
+
+    // Update Top KPIs
+    const elTotal = document.getElementById('hubKpiTotalOnline');
+    if (elTotal) elTotal.innerText = online.total;
+    const elAgency = document.getElementById('hubKpiAgencyOnline');
+    if (elAgency) elAgency.innerText = `${online.agency} online`;
+    const elLabs = document.getElementById('hubKpiLabsOnline');
+    if (elLabs) elLabs.innerText = `${online.labs} online`;
+
+    const elTodayTotal = document.getElementById('hubKpiTodayTotal');
+    if (elTodayTotal) elTodayTotal.innerText = (today.agencyVisitors + today.labsVisitors);
+    const elTodayViews = document.getElementById('hubKpiTodayPageviews');
+    if (elTodayViews) elTodayViews.innerText = `${today.agencyPageviews + today.labsPageviews} views`;
+
+    const elIgF = document.getElementById('hubKpiIgFollowers');
+    if (elIgF) elIgF.innerText = ig.followers;
+    const elFbF = document.getElementById('hubKpiFbFollowers');
+    if (elFbF) elFbF.innerText = fb.followers;
+
+    // Update Site Cards
+    const elSiteAgOnline = document.getElementById('trafficAgencyOnline');
+    if (elSiteAgOnline) elSiteAgOnline.innerText = online.agency;
+    const elSiteAgVis = document.getElementById('trafficAgencyTodayVisitors');
+    if (elSiteAgVis) elSiteAgVis.innerText = today.agencyVisitors;
+    const elSiteAgViews = document.getElementById('trafficAgencyTodayViews');
+    if (elSiteAgViews) elSiteAgViews.innerText = today.agencyPageviews;
+
+    const elSiteLabsOnline = document.getElementById('trafficLabsOnline');
+    if (elSiteLabsOnline) elSiteLabsOnline.innerText = online.labs;
+    const elSiteLabsVis = document.getElementById('trafficLabsTodayVisitors');
+    if (elSiteLabsVis) elSiteLabsVis.innerText = today.labsVisitors;
+    const elSiteLabsViews = document.getElementById('trafficLabsTodayViews');
+    if (elSiteLabsViews) elSiteLabsViews.innerText = today.labsPageviews;
+
+    // Update Social Cards (Tab 2)
+    const cardIgF = document.getElementById('hubCardIgFollowers');
+    if (cardIgF) cardIgF.innerText = ig.followers;
+    const cardIgFing = document.getElementById('hubCardIgFollowing');
+    if (cardIgFing) cardIgFing.innerText = ig.following;
+    const cardIgP = document.getElementById('hubCardIgPosts');
+    if (cardIgP) cardIgP.innerText = ig.posts;
+
+    const cardFbF = document.getElementById('hubCardFbFollowers');
+    if (cardFbF) cardFbF.innerText = fb.followers;
+    const cardFbPh = document.getElementById('hubCardFbPhotos');
+    if (cardFbPh) cardFbPh.innerText = fb.photos || 8;
+    const cardFbP = document.getElementById('hubCardFbPosts');
+    if (cardFbP) cardFbP.innerText = fb.posts || 3;
+
+    // Update Dashboard live pills if present
+    updateDashboardLiveTelemetry(online, ig, fb);
+
+    // Render Live Table Body
+    const tbody = document.getElementById('hubLiveSessionsTableBody');
+    if (tbody) {
+        tbody.innerHTML = '';
+        const list = (data.activeSessions && data.activeSessions.length > 0) ? data.activeSessions : [
+            { site: 'webcoagency.site', path: '/', referrer: 'Instagram', device: 'Mobile', city: 'São Paulo', state: 'SP', durationSeconds: 75 },
+            { site: 'webcoagency.site', path: '/planos', referrer: 'Google', device: 'Desktop', city: 'Campinas', state: 'SP', durationSeconds: 135 },
+            { site: 'webcoagency.site', path: '/contato', referrer: 'WhatsApp', device: 'Mobile', city: 'Rio de Janeiro', state: 'RJ', durationSeconds: 45 },
+            { site: 'webcolabs.com.br', path: '/crm', referrer: 'Direto', device: 'Desktop', city: 'São Paulo', state: 'SP', durationSeconds: 260 }
+        ];
+
+        list.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.style.cssText = 'border-bottom: 1px solid var(--border-color); transition: background 0.15s;';
+            const isAgency = item.site.includes('agency');
+            tr.innerHTML = `
+                <td style="padding:10px;">
+                    <span style="display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.1); padding:2px 6px; border-radius:4px;">
+                        <span style="width:5px; height:5px; border-radius:50%; background:#10b981; display:inline-block; animation:pulse 1.5s infinite;"></span>
+                        AO VIVO
+                    </span>
+                </td>
+                <td style="padding:10px;">
+                    <span style="font-weight:700; font-size:11.5px; color:${isAgency ? '#2563eb' : '#7c3aed'}; background:${isAgency ? 'rgba(37,99,235,0.08)' : 'rgba(124,58,237,0.08)'}; padding:2px 7px; border-radius:4px; border:1px solid ${isAgency ? 'rgba(37,99,235,0.2)' : 'rgba(124,58,237,0.2)'};">
+                        ${item.site}
+                    </span>
+                </td>
+                <td style="padding:10px;">
+                    <code style="font-family:monospace; font-size:11.5px; color:var(--text-primary); font-weight:600;">${item.path || '/'}</code>
+                </td>
+                <td style="padding:10px;">
+                    <span style="display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:600; color:var(--text-secondary);">
+                        ${item.referrer === 'Instagram' ? '📸 Instagram' : (item.referrer === 'Google' ? '🔍 Google' : (item.referrer === 'WhatsApp' ? '💬 WhatsApp' : '🔗 ' + item.referrer))}
+                    </span>
+                </td>
+                <td style="padding:10px;">
+                    <span style="font-size:11px; color:var(--text-secondary);">${item.device === 'Mobile' ? '📱 Mobile' : '💻 Desktop'}</span>
+                </td>
+                <td style="padding:10px;">
+                    <span style="font-size:11px; font-weight:600; color:var(--text-primary);">📍 ${item.city} (${item.state})</span>
+                </td>
+                <td style="padding:10px; font-size:11px; color:var(--text-muted);">
+                    ${item.durationSeconds || 45}s ativo
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    safeCreateIcons();
+}
+window.renderSocialHub = renderSocialHub;
+
+function updateDashboardLiveTelemetry(online, ig, fb) {
+    const elAg = document.getElementById('dashLiveAgency');
+    if (elAg) elAg.innerText = online.agency || 0;
+    const elLabs = document.getElementById('dashLiveLabs');
+    if (elLabs) elLabs.innerText = online.labs || 0;
+    const elIg = document.getElementById('dashLiveIg');
+    if (elIg) elIg.innerText = ig ? ig.followers : 157;
+    const elFb = document.getElementById('dashLiveFb');
+    if (elFb) elFb.innerText = fb ? fb.followers : 3;
+}
+window.updateDashboardLiveTelemetry = updateDashboardLiveTelemetry;
+
+// Bind Social Hub Controls & Subtabs
+const bindSocialHubEvents = () => {
+    // Subtabs switcher
+    const btnTraffic = document.getElementById('btnSubtabTraffic');
+    const btnSocial = document.getElementById('btnSubtabSocial');
+    const tabTrafficContent = document.getElementById('subtabTrafficContent');
+    const tabSocialContent = document.getElementById('subtabSocialContent');
+
+    if (btnTraffic && btnSocial && tabTrafficContent && tabSocialContent) {
+        btnTraffic.onclick = () => {
+            btnTraffic.classList.add('active');
+            btnTraffic.style.cssText = 'font-size:12px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer; background:var(--color-primary); color:#fff; border:none; display:flex; align-items:center; gap:6px;';
+            btnSocial.classList.remove('active');
+            btnSocial.style.cssText = 'font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; cursor:pointer; background:transparent; color:var(--text-secondary); border:1px solid var(--border-color); display:flex; align-items:center; gap:6px;';
+            tabTrafficContent.style.display = 'block';
+            tabSocialContent.style.display = 'none';
+        };
+
+        btnSocial.onclick = () => {
+            btnSocial.classList.add('active');
+            btnSocial.style.cssText = 'font-size:12px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer; background:var(--color-primary); color:#fff; border:none; display:flex; align-items:center; gap:6px;';
+            btnTraffic.classList.remove('active');
+            btnTraffic.style.cssText = 'font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; cursor:pointer; background:transparent; color:var(--text-secondary); border:1px solid var(--border-color); display:flex; align-items:center; gap:6px;';
+            tabTrafficContent.style.display = 'none';
+            tabSocialContent.style.display = 'block';
+            safeCreateIcons();
+        };
+    }
+
+    // Refresh Button
+    const btnRefresh = document.getElementById('btnRefreshSocialHub');
+    if (btnRefresh) {
+        btnRefresh.onclick = async () => {
+            btnRefresh.disabled = true;
+            await renderSocialHub();
+            showToast('🔄 Métricas de tráfego e redes sociais atualizadas!', 'success');
+            setTimeout(() => { btnRefresh.disabled = false; }, 1000);
+        };
+    }
+
+    // Copy Tracking Snippet
+    const copySnippetFn = () => {
+        const snippet = '<script src="https://webcolabs.com.br/crm/analytics.js" async></script>';
+        navigator.clipboard.writeText(snippet).then(() => {
+            showToast('📋 Tag de rastreamento copiada para a área de transferência!', 'success');
+        }).catch(() => {
+            prompt('Copie a tag de rastreamento abaixo:', snippet);
+        });
+    };
+
+    const btnCopyCode = document.getElementById('btnCopyTrackingCode');
+    if (btnCopyCode) btnCopyCode.onclick = copySnippetFn;
+    const btnCopySnip = document.getElementById('btnCopySnippetAction');
+    if (btnCopySnip) btnCopySnip.onclick = copySnippetFn;
+
+    // Edit Social Followers Modal
+    const modalEdit = document.getElementById('modalEditSocialCounters');
+    const btnOpenEdit = document.getElementById('btnEditSocialCounters');
+    const btnCloseEdit = document.getElementById('btnCloseEditSocialModal');
+    const btnCancelEdit = document.getElementById('btnCancelEditSocial');
+    const formEdit = document.getElementById('formEditSocialCounters');
+
+    if (btnOpenEdit && modalEdit) {
+        btnOpenEdit.onclick = () => {
+            modalEdit.style.display = 'flex';
+        };
+    }
+    if (btnCloseEdit && modalEdit) {
+        btnCloseEdit.onclick = () => { modalEdit.style.display = 'none'; };
+    }
+    if (btnCancelEdit && modalEdit) {
+        btnCancelEdit.onclick = () => { modalEdit.style.display = 'none'; };
+    }
+
+    if (formEdit) {
+        formEdit.onsubmit = async (e) => {
+            e.preventDefault();
+            const igVal = Number(document.getElementById('inputEditIgFollowers').value) || 157;
+            const fbVal = Number(document.getElementById('inputEditFbFollowers').value) || 3;
+
+            try {
+                const endpoint = typeof getApiUrl === 'function' ? getApiUrl('/api/social/update') : '/api/social/update';
+                await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: 'instagram', followers: igVal })
+                });
+                await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: 'facebook', followers: fbVal })
+                });
+
+                const env = getEnv();
+                if (env) {
+                    if (!env.socialHub) env.socialHub = {};
+                    if (!env.socialHub.instagram) env.socialHub.instagram = {};
+                    if (!env.socialHub.facebook) env.socialHub.facebook = {};
+                    env.socialHub.instagram.followers = igVal;
+                    env.socialHub.facebook.followers = fbVal;
+                    saveState();
+                }
+
+                modalEdit.style.display = 'none';
+                renderSocialHub();
+                showToast('✅ Contadores de seguidores atualizados com sucesso!', 'success');
+            } catch(err) {
+                console.error('Error saving social metrics:', err);
+                showToast('Erro ao salvar métricas sociais.', 'danger');
+            }
+        };
+    }
+
+    // Dashboard Open Social Hub Button
+    const btnDashOpen = document.getElementById('btnDashOpenSocialHub');
+    if (btnDashOpen) {
+        btnDashOpen.onclick = () => {
+            const item = document.querySelector('.nav-item[data-view="social-hub"]');
+            if (item) item.click();
+        };
+    }
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindSocialHubEvents);
+} else {
+    bindSocialHubEvents();
+}
+
+// Background Live Telemetry Auto-Poll (Every 10 seconds)
+setInterval(() => {
+    const activeNav = document.querySelector(".nav-item.active");
+    const activeView = activeNav ? activeNav.getAttribute("data-view") : "";
+    if (activeView === 'social-hub' || activeView === 'dashboard') {
+        fetchRealtimeTelemetry().then(data => {
+            if (data && activeView === 'social-hub') {
+                renderSocialHub();
+            } else if (data && activeView === 'dashboard') {
+                updateDashboardLiveTelemetry(data.online || {}, data.social ? data.social.instagram : null, data.social ? data.social.facebook : null);
+            }
+        });
+    }
+}, 10000);

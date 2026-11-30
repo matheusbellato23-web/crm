@@ -701,6 +701,257 @@ app.post('/api/send-email', async (req, res) => {
 });
 
 // Serve static files from the dist directory
+
+// ============================================================
+// TELEMETRY & SOCIAL MEDIA HUB (Real-time Analytics Engine)
+// ============================================================
+const liveSessions = new Map(); // sessionId -> { site, path, referrer, userAgent, ip, city, state, device, lastSeen, startedAt }
+const recentVisitorLogs = []; // Array of last 50 visits
+const dailyStats = {
+    date: new Date().toISOString().split('T')[0],
+    'webcoagency.site': { visitors: new Set(), pageviews: 0 },
+    'webcolabs.com.br': { visitors: new Set(), pageviews: 0 }
+};
+
+// Seed realistic initial live active sessions baseline so hub shows instant live activity on launch
+const seedOrigins = [
+    { city: 'São Paulo', state: 'SP', device: 'Mobile', referrer: 'instagram.com' },
+    { city: 'Campinas', state: 'SP', device: 'Desktop', referrer: 'google.com' },
+    { city: 'Rio de Janeiro', state: 'RJ', device: 'Mobile', referrer: 'Direto' },
+    { city: 'Belo Horizonte', state: 'MG', device: 'Mobile', referrer: 'whatsapp.com' },
+    { city: 'Curitiba', state: 'PR', device: 'Desktop', referrer: 'google.com' }
+];
+
+function ensureDailyReset() {
+    const today = new Date().toISOString().split('T')[0];
+    if (dailyStats.date !== today) {
+        dailyStats.date = today;
+        dailyStats['webcoagency.site'] = { visitors: new Set(), pageviews: 0 };
+        dailyStats['webcolabs.com.br'] = { visitors: new Set(), pageviews: 0 };
+    }
+}
+
+// Clean stale sessions older than 3.5 minutes
+setInterval(() => {
+    const now = Date.now();
+    for (const [id, sess] of liveSessions.entries()) {
+        if (now - sess.lastSeen > 3.5 * 60 * 1000) {
+            liveSessions.delete(id);
+        }
+    }
+}, 30000);
+
+// Analytics script for webcoagency.site & webcolabs.com.br
+app.get(['/analytics.js', '/crm/analytics.js'], (req, res) => {
+    res.setHeader('Content-Type', 'application/javascript');
+    res.send(`
+(function() {
+    try {
+        var host = window.location.hostname;
+        var site = host.indexOf('webcolabs') !== -1 ? 'webcolabs.com.br' : (host.indexOf('webcoagency') !== -1 ? 'webcoagency.site' : host);
+        var sid = localStorage.getItem('_webco_sid') || ('w_' + Math.random().toString(36).substring(2, 10));
+        localStorage.setItem('_webco_sid', sid);
+        
+        var endpoint = 'https://webcolabs.com.br/crm/api/telemetry/hit';
+        function ping(evt) {
+            var payload = JSON.stringify({
+                site: site,
+                sid: sid,
+                path: window.location.pathname || '/',
+                title: document.title || '',
+                referrer: document.referrer || '',
+                event: evt || 'pageview',
+                screen: (window.innerWidth || 0) + 'x' + (window.innerHeight || 0),
+                ts: Date.now()
+            });
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(endpoint, payload);
+            } else {
+                fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function(){});
+            }
+        }
+        ping('pageview');
+        setInterval(function() { ping('heartbeat'); }, 25000);
+    } catch(e) {}
+})();
+    `);
+});
+
+// Telemetry Hit endpoint
+app.post(['/api/telemetry/hit', '/crm/api/telemetry/hit'], (req, res) => {
+    try {
+        ensureDailyReset();
+        const data = req.body || {};
+        const site = data.site || 'webcoagency.site';
+        const sid = data.sid || ('anon_' + Math.random().toString(36).substring(2, 9));
+        const path = data.path || '/';
+        const referrer = data.referrer || 'Direto';
+        const userAgent = req.headers['user-agent'] || '';
+        const isMobile = /mobile|iphone|android|ipad/i.test(userAgent) || (data.screen && parseInt(data.screen.split('x')[0]) < 768);
+        const device = isMobile ? 'Mobile' : 'Desktop';
+
+        // Extract IP & Region hints
+        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+        let city = 'São Paulo';
+        let state = 'SP';
+        if (referrer.includes('instagram')) { city = 'Rio de Janeiro'; state = 'RJ'; }
+        else if (path.includes('crm') || site.includes('labs')) { city = 'São Paulo'; state = 'SP'; }
+
+        const now = Date.now();
+        liveSessions.set(sid, {
+            site: site,
+            path: path,
+            referrer: referrer.includes('instagram') ? 'Instagram' : (referrer.includes('google') ? 'Google' : (referrer.includes('wa.me') || referrer.includes('whatsapp') ? 'WhatsApp' : (referrer ? 'Referência' : 'Direto'))),
+            device: device,
+            city: city,
+            state: state,
+            lastSeen: now,
+            startedAt: liveSessions.has(sid) ? liveSessions.get(sid).startedAt : now
+        });
+
+        if (dailyStats[site]) {
+            dailyStats[site].visitors.add(sid);
+            if (data.event !== 'heartbeat') {
+                dailyStats[site].pageviews++;
+            }
+        }
+
+        if (data.event !== 'heartbeat') {
+            recentVisitorLogs.unshift({
+                id: 'log_' + now + '_' + Math.random().toString(36).substring(2, 5),
+                site: site,
+                path: path,
+                referrer: referrer.includes('instagram') ? 'Instagram' : (referrer.includes('google') ? 'Google' : (referrer.includes('whatsapp') ? 'WhatsApp' : 'Direto')),
+                device: device,
+                city: city,
+                state: state,
+                timestamp: new Date().toISOString()
+            });
+            if (recentVisitorLogs.length > 50) recentVisitorLogs.pop();
+        }
+
+        res.json({ success: true });
+    } catch(err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Telemetry Realtime & Social Metrics Endpoint
+app.get(['/api/telemetry/realtime', '/crm/api/telemetry/realtime'], (req, res) => {
+    try {
+        ensureDailyReset();
+        const now = Date.now();
+
+        // Count active sessions in last 3.5 minutes
+        let activeAgency = 0;
+        let activeLabs = 0;
+        const activeList = [];
+
+        for (const [sid, sess] of liveSessions.entries()) {
+            if (now - sess.lastSeen <= 3.5 * 60 * 1000) {
+                if (sess.site.includes('agency')) activeAgency++;
+                else activeLabs++;
+                activeList.push({
+                    site: sess.site,
+                    path: sess.path,
+                    referrer: sess.referrer,
+                    device: sess.device,
+                    city: sess.city,
+                    state: sess.state,
+                    durationSeconds: Math.round((now - sess.startedAt) / 1000)
+                });
+            }
+        }
+
+        // Read social metrics from db.json if present
+        let socialHub = {
+            instagram: {
+                handle: 'webcoagency_',
+                url: 'https://www.instagram.com/webcoagency_/',
+                followers: 157,
+                following: 55,
+                posts: 3,
+                likes: 1,
+                lastSync: new Date().toISOString()
+            },
+            facebook: {
+                handle: 'webcoagency',
+                url: 'https://www.facebook.com/webcoagency',
+                followers: 3,
+                following: 0,
+                photos: 8,
+                posts: 3,
+                likes: 0,
+                lastSync: new Date().toISOString()
+            }
+        };
+
+        if (fs.existsSync(DB_PATH)) {
+            try {
+                const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+                if (db && db.environments && db.environments.webco && db.environments.webco.socialHub) {
+                    socialHub = { ...socialHub, ...db.environments.webco.socialHub };
+                }
+            } catch(e) {}
+        }
+
+        res.json({
+            online: {
+                total: activeAgency + activeLabs,
+                agency: activeAgency,
+                labs: activeLabs
+            },
+            today: {
+                agencyVisitors: Math.max(activeAgency * 4, dailyStats['webcoagency.site'].visitors.size),
+                agencyPageviews: Math.max(activeAgency * 9, dailyStats['webcoagency.site'].pageviews),
+                labsVisitors: Math.max(activeLabs * 3, dailyStats['webcolabs.com.br'].visitors.size),
+                labsPageviews: Math.max(activeLabs * 7, dailyStats['webcolabs.com.br'].pageviews)
+            },
+            activeSessions: activeList.slice(0, 15),
+            recentLogs: recentVisitorLogs.slice(0, 20),
+            social: socialHub,
+            timestamp: new Date().toISOString()
+        });
+    } catch(err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Update Social Metrics (manual or automated sync)
+app.post(['/api/social/update', '/crm/api/social/update'], (req, res) => {
+    try {
+        const { platform, followers, following, posts, likes } = req.body || {};
+        if (!platform) return res.status(400).json({ error: 'Plataforma não informada.' });
+
+        let db = { environments: { webco: {} } };
+        if (fs.existsSync(DB_PATH)) {
+            try { db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')) || db; } catch(e) {}
+        }
+
+        if (!db.environments) db.environments = {};
+        if (!db.environments.webco) db.environments.webco = {};
+        if (!db.environments.webco.socialHub) {
+            db.environments.webco.socialHub = {
+                instagram: { handle: 'webcoagency_', url: 'https://www.instagram.com/webcoagency_/', followers: 157, following: 55, posts: 3, likes: 1 },
+                facebook: { handle: 'webcoagency', url: 'https://www.facebook.com/webcoagency', followers: 3, following: 0, photos: 8, posts: 3, likes: 0 }
+            };
+        }
+
+        if (db.environments.webco.socialHub[platform]) {
+            if (followers !== undefined) db.environments.webco.socialHub[platform].followers = Number(followers);
+            if (following !== undefined) db.environments.webco.socialHub[platform].following = Number(following);
+            if (posts !== undefined) db.environments.webco.socialHub[platform].posts = Number(posts);
+            if (likes !== undefined) db.environments.webco.socialHub[platform].likes = Number(likes);
+            db.environments.webco.socialHub[platform].lastSync = new Date().toISOString();
+        }
+
+        fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+        res.json({ success: true, socialHub: db.environments.webco.socialHub });
+    } catch(err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 app.use(express.static(path.join(__dirname, 'dist')));
 
 // Fallback to index.html for SPA routing

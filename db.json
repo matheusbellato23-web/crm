@@ -5389,7 +5389,42 @@
           "description": "Demonstração e negociação de Google Ads."
         }
       ],
-      "funnelLayers": 5
+      "funnelLayers": 5,
+      "socialHub": {
+        "instagram": {
+          "handle": "webcoagency_",
+          "url": "https://www.instagram.com/webcoagency_/",
+          "followers": 157,
+          "following": 55,
+          "posts": 3,
+          "likes": 1,
+          "lastSync": "2026-11-30T06:42:55Z"
+        },
+        "facebook": {
+          "handle": "webcoagency",
+          "url": "https://www.facebook.com/webcoagency",
+          "followers": 3,
+          "following": 0,
+          "photos": 8,
+          "posts": 3,
+          "likes": 0,
+          "lastSync": "2026-11-30T06:42:55Z"
+        },
+        "trackedSites": [
+          {
+            "id": "agency",
+            "domain": "webcoagency.site",
+            "name": "WEBCO Agency (Site Oficial)",
+            "badge": "Agência"
+          },
+          {
+            "id": "labs",
+            "domain": "webcolabs.com.br",
+            "name": "Web Co. Labs (Sistemas & Aplicações)",
+            "badge": "Labs"
+          }
+        ]
+      }
     }
   },
   "currentEnv": "webco",

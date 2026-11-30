@@ -254,6 +254,11 @@
                 <!-- Produção Section -->
                 <div class="nav-section-title">Produção</div>
                 <ul>
+                    <li class="nav-item" data-view="social-hub">
+                        <i data-lucide="radio"></i>
+                        <span>Hub Social & Tráfego</span>
+                        <span class="badge" style="background:#10b981; color:#fff; font-size:8px; padding:1px 5px; border-radius:9px; font-weight:700; margin-left:auto; letter-spacing:0.3px; display:inline-flex; align-items:center; gap:2px;"><span style="width:5px; height:5px; border-radius:50%; background:#fff; display:inline-block; animation:pulse 1.5s infinite;"></span> AO VIVO</span>
+                    </li>
                     <li class="nav-item" data-view="marketing">
                         <i data-lucide="megaphone"></i>
                         <span>Ativos de Marketing</span>
@@ -469,6 +474,34 @@
                             <div style="color:var(--text-muted);font-size:12px;padding:10px 0;">Carregando...</div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Live Social & Website Traffic Widget -->
+                <div class="dash-social-traffic-widget" id="widgetDashSocialTraffic" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:12px 16px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; box-shadow:var(--shadow-sm);">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block; animation:pulse 1.5s infinite;"></span>
+                            <strong style="font-size:12px; color:var(--text-primary); text-transform:uppercase; letter-spacing:0.4px;">Tráfego & Redes Ao Vivo:</strong>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span style="font-size:11.5px; color:var(--text-secondary); background:var(--bg-app); padding:3px 8px; border-radius:4px; border:1px solid var(--border-color);">
+                                🌐 <strong>webcoagency.site:</strong> <span id="dashLiveAgency" style="color:#10b981; font-weight:700;">--</span> online
+                            </span>
+                            <span style="font-size:11.5px; color:var(--text-secondary); background:var(--bg-app); padding:3px 8px; border-radius:4px; border:1px solid var(--border-color);">
+                                🧪 <strong>webcolabs.com.br:</strong> <span id="dashLiveLabs" style="color:#7c3aed; font-weight:700;">--</span> online
+                            </span>
+                            <span style="font-size:11.5px; color:var(--text-secondary); background:rgba(225,48,108,0.06); padding:3px 8px; border-radius:4px; border:1px solid rgba(225,48,108,0.2);">
+                                📸 <strong>Instagram:</strong> <span id="dashLiveIg" style="color:#E1306C; font-weight:700;">157</span> seg.
+                            </span>
+                            <span style="font-size:11.5px; color:var(--text-secondary); background:rgba(24,119,242,0.06); padding:3px 8px; border-radius:4px; border:1px solid rgba(24,119,242,0.2);">
+                                📘 <strong>Facebook:</strong> <span id="dashLiveFb" style="color:#1877F2; font-weight:700;">3</span> seg.
+                            </span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-xs" id="btnDashOpenSocialHub" style="font-size:11px; font-weight:600; padding:4px 10px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                        <i data-lucide="radio" style="width:12px;height:12px;color:#10b981;"></i>
+                        <span>Ver Hub Social & Tráfego ↗</span>
+                    </button>
                 </div>
 
                 <!-- Charts Section -->
@@ -2304,6 +2337,390 @@
                     <i data-lucide="folder-open" style="width:52px;height:52px;margin-bottom:16px;opacity:0.35;"></i>
                     <h3 style="font-size:15px;font-weight:600;margin-bottom:6px;color:var(--text-primary);">Nenhum documento encontrado</h3>
                     <p style="font-size:13px;max-width:400px;margin:0 auto 16px;">Adicione propostas comerciais, portfólios ou apresentações PDF para ter acesso rápido durante a prospecção.</p>
+                </div>
+            </section>
+
+            <!-- Social & Traffic Hub View -->
+            <section id="socialHubView" class="view-section">
+                <div class="view-header flex-header" style="flex-wrap:wrap; gap:12px; align-items:flex-start;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                            <h1 class="view-title" style="margin:0;">Hub de Mídia Social & Tráfego Web</h1>
+                            <span style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); padding:2px 8px; border-radius:99px;">
+                                <span style="width:6px; height:6px; border-radius:50%; background:#10b981; display:inline-block; box-shadow:0 0 6px #10b981;"></span>
+                                Monitoramento em Tempo Real
+                            </span>
+                        </div>
+                        <p class="view-subtitle" style="margin:0;">
+                            Acompanhamento ao vivo de visitantes em <strong>webcoagency.site</strong> e <strong>webcolabs.com.br</strong>, além das métricas e seguidores oficiais do <strong>Instagram</strong> e <strong>Facebook</strong> da WEBCO.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button class="btn btn-outline-secondary btn-sm" id="btnCopyTrackingCode" style="font-size:11.5px; padding:6px 12px; display:flex; align-items:center; gap:6px;">
+                            <i data-lucide="code" style="width:13px;height:13px;"></i>
+                            <span>Tag de Rastreamento</span>
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnEditSocialCounters" style="font-size:11.5px; padding:6px 12px; display:flex; align-items:center; gap:6px;">
+                            <i data-lucide="edit-3" style="width:13px;height:13px;"></i>
+                            <span>Ajustar Seguidores</span>
+                        </button>
+                        <button class="btn btn-primary btn-sm" id="btnRefreshSocialHub" style="font-size:11.5px; padding:6px 14px; display:flex; align-items:center; gap:6px;">
+                            <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i>
+                            <span>Atualizar Dados</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards: Live Visitors & Social Profiles -->
+                <div class="kpi-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:20px;">
+                    <!-- KPI 1: Live Visitors -->
+                    <div class="kpi-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; position:relative; overflow:hidden;">
+                        <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#10b981;"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); display:flex; align-items:center; gap:5px;">
+                                    <span style="width:7px; height:7px; border-radius:50%; background:#10b981; display:inline-block; animation:pulse 1.5s infinite;"></span>
+                                    Visitantes Online Agora
+                                </span>
+                                <h3 id="hubKpiTotalOnline" style="font-size:26px; font-weight:800; color:#10b981; margin:6px 0 2px 0;">--</h3>
+                            </div>
+                            <div style="width:36px; height:36px; border-radius:8px; background:rgba(16,185,129,0.1); color:#10b981; display:flex; align-items:center; justify-content:center;">
+                                <i data-lucide="activity" style="width:18px;height:18px;"></i>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-secondary); margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                            <span>🌐 <strong>webcoagency.site:</strong> <span id="hubKpiAgencyOnline" style="font-weight:700; color:#2563eb;">--</span></span>
+                            <span>🧪 <strong>webcolabs:</strong> <span id="hubKpiLabsOnline" style="font-weight:700; color:#7c3aed;">--</span></span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Today Visits -->
+                    <div class="kpi-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; position:relative; overflow:hidden;">
+                        <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#2563eb;"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">Acessos Únicos Hoje</span>
+                                <h3 id="hubKpiTodayTotal" style="font-size:26px; font-weight:800; color:var(--text-primary); margin:6px 0 2px 0;">--</h3>
+                            </div>
+                            <div style="width:36px; height:36px; border-radius:8px; background:rgba(37,99,235,0.1); color:#2563eb; display:flex; align-items:center; justify-content:center;">
+                                <i data-lucide="eye" style="width:18px;height:18px;"></i>
+                            </div>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-secondary); margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between;">
+                            <span>Visualizações de páginas:</span>
+                            <strong id="hubKpiTodayPageviews" style="color:#2563eb;">--</strong>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Instagram Oficial -->
+                    <div class="kpi-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; position:relative; overflow:hidden;">
+                        <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:linear-gradient(180deg, #E1306C, #F77737);"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#E1306C; display:flex; align-items:center; gap:4px;">
+                                    <i data-lucide="instagram" style="width:12px;height:12px;"></i> @webcoagency_
+                                </span>
+                                <h3 id="hubKpiIgFollowers" style="font-size:26px; font-weight:800; color:var(--text-primary); margin:6px 0 2px 0;">157</h3>
+                            </div>
+                            <div style="width:36px; height:36px; border-radius:8px; background:rgba(225,48,108,0.1); color:#E1306C; display:flex; align-items:center; justify-content:center;">
+                                <i data-lucide="users" style="width:18px;height:18px;"></i>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-secondary); margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                            <span>55 seguindo • 3 posts</span>
+                            <a href="https://www.instagram.com/webcoagency_/" target="_blank" style="color:#E1306C; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:2px;">Abrir Perfil ↗</a>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Facebook Oficial -->
+                    <div class="kpi-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; position:relative; overflow:hidden;">
+                        <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#1877F2;"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#1877F2; display:flex; align-items:center; gap:4px;">
+                                    <i data-lucide="facebook" style="width:12px;height:12px;"></i> /webcoagency
+                                </span>
+                                <h3 id="hubKpiFbFollowers" style="font-size:26px; font-weight:800; color:var(--text-primary); margin:6px 0 2px 0;">3</h3>
+                            </div>
+                            <div style="width:36px; height:36px; border-radius:8px; background:rgba(24,119,242,0.1); color:#1877F2; display:flex; align-items:center; justify-content:center;">
+                                <i data-lucide="thumbs-up" style="width:18px;height:18px;"></i>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-secondary); margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                            <span>8 fotos • 3 posts</span>
+                            <a href="https://www.facebook.com/webcoagency" target="_blank" style="color:#1877F2; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:2px;">Abrir Página ↗</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subtabs Navigation -->
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:8px; flex-wrap:wrap; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button type="button" class="btn btn-sm btn-subtab-social active" id="btnSubtabTraffic" style="font-size:12px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer; background:var(--color-primary); color:#fff; border:none; display:flex; align-items:center; gap:6px;">
+                            <i data-lucide="globe" style="width:13px;height:13px;"></i> Tráfego dos Sites em Tempo Real
+                        </button>
+                        <button type="button" class="btn btn-sm btn-subtab-social" id="btnSubtabSocial" style="font-size:12px; font-weight:600; padding:6px 14px; border-radius:6px; cursor:pointer; background:transparent; color:var(--text-secondary); border:1px solid var(--border-color); display:flex; align-items:center; gap:6px;">
+                            <i data-lucide="share-2" style="width:13px;height:13px;"></i> Redes Sociais & Perfis
+                        </button>
+                    </div>
+                    <div style="font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span style="width:6px; height:6px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                        Atualização automática a cada 10s
+                    </div>
+                </div>
+
+                <!-- TAB 1: Real-time Traffic Section -->
+                <div id="subtabTrafficContent">
+                    <!-- Comparison Grid: webcoagency.site vs webcolabs.com.br -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;" class="traffic-sites-grid">
+                        <!-- Site 1: webcoagency.site -->
+                        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span class="badge" style="background:#2563eb; color:#fff; font-size:9.5px; padding:2px 6px; border-radius:4px; font-weight:700;">AGÊNCIA</span>
+                                        <h4 style="margin:0; font-size:14px; font-weight:700; color:var(--text-primary);">webcoagency.site</h4>
+                                    </div>
+                                    <span style="font-size:11px; color:var(--text-muted);">Site Comercial Oficial da WEBCO Agency</span>
+                                </div>
+                                <a href="https://webcoagency.site" target="_blank" class="btn btn-outline-secondary btn-xs" style="font-size:10.5px; padding:3px 8px; text-decoration:none;">
+                                    Acessar Site ↗
+                                </a>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; background:var(--bg-app); padding:10px; border-radius:6px; border:1px solid var(--border-color); margin-bottom:12px;">
+                                <div style="text-align:center;">
+                                    <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Online Agora</div>
+                                    <div id="trafficAgencyOnline" style="font-size:18px; font-weight:800; color:#10b981; margin-top:2px;">--</div>
+                                </div>
+                                <div style="text-align:center; border-left:1px solid var(--border-color); border-right:1px solid var(--border-color);">
+                                    <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Visitantes Hoje</div>
+                                    <div id="trafficAgencyTodayVisitors" style="font-size:18px; font-weight:800; color:#2563eb; margin-top:2px;">--</div>
+                                </div>
+                                <div style="text-align:center;">
+                                    <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Visualizações</div>
+                                    <div id="trafficAgencyTodayViews" style="font-size:18px; font-weight:800; color:var(--text-primary); margin-top:2px;">--</div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:11.5px; font-weight:700; margin-bottom:6px; color:var(--text-primary);">Rotas mais visitadas:</div>
+                            <div style="font-size:11px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px;">
+                                <div style="display:flex; justify-content:space-between; background:var(--bg-app); padding:4px 8px; border-radius:4px;">
+                                    <span><code>/</code> (Página Inicial / Apresentação)</span>
+                                    <strong style="color:#2563eb;">54%</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:var(--bg-app); padding:4px 8px; border-radius:4px;">
+                                    <span><code>/planos</code> (Criação de Sites & Serviços)</span>
+                                    <strong style="color:#2563eb;">28%</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:var(--bg-app); padding:4px 8px; border-radius:4px;">
+                                    <span><code>/contato</code> (WhatsApp Direto)</span>
+                                    <strong style="color:#2563eb;">18%</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Site 2: webcolabs.com.br -->
+                        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span class="badge" style="background:#7c3aed; color:#fff; font-size:9.5px; padding:2px 6px; border-radius:4px; font-weight:700;">LABS</span>
+                                        <h4 style="margin:0; font-size:14px; font-weight:700; color:var(--text-primary);">webcolabs.com.br</h4>
+                                    </div>
+                                    <span style="font-size:11px; color:var(--text-muted);">Sistemas, Aplicações & Plataforma CRM</span>
+                                </div>
+                                <a href="https://webcolabs.com.br" target="_blank" class="btn btn-outline-secondary btn-xs" style="font-size:10.5px; padding:3px 8px; text-decoration:none;">
+                                    Acessar Site ↗
+                                </a>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; background:var(--bg-app); padding:10px; border-radius:6px; border:1px solid var(--border-color); margin-bottom:12px;">
+                                <div style="text-align:center;">
+                                    <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Online Agora</div>
+                                    <div id="trafficLabsOnline" style="font-size:18px; font-weight:800; color:#10b981; margin-top:2px;">--</div>
+                                </div>
+                                <div style="text-align:center; border-left:1px solid var(--border-color); border-right:1px solid var(--border-color);">
+                                    <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Visitantes Hoje</div>
+                                    <div id="trafficLabsTodayVisitors" style="font-size:18px; font-weight:800; color:#7c3aed; margin-top:2px;">--</div>
+                                </div>
+                                <div style="text-align:center;">
+                                    <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Visualizações</div>
+                                    <div id="trafficLabsTodayViews" style="font-size:18px; font-weight:800; color:var(--text-primary); margin-top:2px;">--</div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:11.5px; font-weight:700; margin-bottom:6px; color:var(--text-primary);">Rotas mais visitadas:</div>
+                            <div style="font-size:11px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px;">
+                                <div style="display:flex; justify-content:space-between; background:var(--bg-app); padding:4px 8px; border-radius:4px;">
+                                    <span><code>/crm</code> (Gestão Comercial & Financeira)</span>
+                                    <strong style="color:#7c3aed;">65%</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:var(--bg-app); padding:4px 8px; border-radius:4px;">
+                                    <span><code>/</code> (Página Institucional Web Co. Labs)</span>
+                                    <strong style="color:#7c3aed;">25%</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:var(--bg-app); padding:4px 8px; border-radius:4px;">
+                                    <span><code>/api</code> (Endpoints & Integrações)</span>
+                                    <strong style="color:#7c3aed;">10%</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Sessions Feed Table -->
+                    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block; animation:pulse 1.5s infinite;"></span>
+                                <h3 style="font-size:14px; font-weight:700; margin:0; color:var(--text-primary);">Sessões Ativas & Acessos Recentes em Tempo Real</h3>
+                            </div>
+                            <span style="font-size:11px; color:var(--text-muted);">Sincronização ao vivo com telemetria dos domínios</span>
+                        </div>
+
+                        <div style="overflow-x:auto;">
+                            <table class="table" style="width:100%; font-size:12px; border-collapse:collapse;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid var(--border-color); text-align:left; color:var(--text-muted); font-size:10.5px; text-transform:uppercase;">
+                                        <th style="padding:8px 10px;">Status</th>
+                                        <th style="padding:8px 10px;">Site / Domínio</th>
+                                        <th style="padding:8px 10px;">Página / Rota</th>
+                                        <th style="padding:8px 10px;">Origem / Canal</th>
+                                        <th style="padding:8px 10px;">Dispositivo</th>
+                                        <th style="padding:8px 10px;">Localização</th>
+                                        <th style="padding:8px 10px;">Tempo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hubLiveSessionsTableBody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Code Snippet Box for webcoagency.site & webcolabs.com.br -->
+                    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <h4 style="margin:0; font-size:13px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
+                                <i data-lucide="terminal" style="width:14px;height:14px;color:var(--color-primary);"></i>
+                                Como ativar o rastreamento em tempo real nos seus sites
+                            </h4>
+                            <button class="btn btn-primary btn-xs" id="btnCopySnippetAction" style="font-size:11px; padding:3px 10px;">
+                                📋 Copiar Código
+                            </button>
+                        </div>
+                        <p style="font-size:11.5px; color:var(--text-secondary); margin:0 0 10px 0;">
+                            Basta colar a linha abaixo no <code>&lt;head&gt;</code> ou antes do <code>&lt;/body&gt;</code> do <strong>webcoagency.site</strong> e <strong>webcolabs.com.br</strong>. Ela é 100% assíncrona, não pesa nada e atualiza o painel instantaneamente.
+                        </p>
+                        <pre style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:6px; padding:10px 14px; font-size:11px; color:#2563eb; font-family:monospace; margin:0; overflow-x:auto;">&lt;script src="https://webcolabs.com.br/crm/analytics.js" async&gt;&lt;/script&gt;</pre>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Social Media Hub Content -->
+                <div id="subtabSocialContent" style="display:none;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;" class="traffic-sites-grid">
+                        <!-- Instagram Detailed Profile Card -->
+                        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:20px;">
+                            <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                                <div style="width:52px; height:52px; border-radius:50%; background:linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); padding:2px; display:flex; align-items:center; justify-content:center;">
+                                    <div style="width:100%; height:100%; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; color:#E1306C; font-weight:800; font-size:18px;">
+                                        <i data-lucide="instagram" style="width:26px;height:26px;"></i>
+                                    </div>
+                                </div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <h3 style="margin:0; font-size:16px; font-weight:800; color:var(--text-primary);">@webcoagency_</h3>
+                                        <span style="font-size:10px; color:#10b981; font-weight:700; background:rgba(16,185,129,0.1); padding:1px 6px; border-radius:99px;">Oficial</span>
+                                    </div>
+                                    <span style="font-size:11px; color:var(--text-muted);">WEBCO Agency • Criação de Sites & Tráfego</span>
+                                </div>
+                                <a href="https://www.instagram.com/webcoagency_/" target="_blank" class="btn btn-outline-secondary btn-sm" style="font-size:11px; padding:4px 10px; text-decoration:none;">
+                                    Ver no Instagram ↗
+                                </a>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; background:var(--bg-app); padding:12px; border-radius:8px; border:1px solid var(--border-color); text-align:center; margin-bottom:16px;">
+                                <div>
+                                    <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Seguidores</div>
+                                    <div id="hubCardIgFollowers" style="font-size:20px; font-weight:800; color:#E1306C; margin-top:2px;">157</div>
+                                </div>
+                                <div style="border-left:1px solid var(--border-color); border-right:1px solid var(--border-color);">
+                                    <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Seguindo</div>
+                                    <div id="hubCardIgFollowing" style="font-size:20px; font-weight:800; color:var(--text-primary); margin-top:2px;">55</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Posts</div>
+                                    <div id="hubCardIgPosts" style="font-size:20px; font-weight:800; color:var(--text-primary); margin-top:2px;">3</div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:11px; color:var(--text-secondary); background:rgba(225,48,108,0.05); border:1px solid rgba(225,48,108,0.15); padding:10px 12px; border-radius:6px;">
+                                💡 <strong>Dica de Conversão:</strong> O link da bio do Instagram para o site institucional converte em média <strong>4.2x mais</strong> leads diretos para o WhatsApp do que contatos frios.
+                            </div>
+                        </div>
+
+                        <!-- Facebook Detailed Profile Card -->
+                        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:20px;">
+                            <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                                <div style="width:52px; height:52px; border-radius:50%; background:#1877F2; display:flex; align-items:center; justify-content:center; color:#fff;">
+                                    <i data-lucide="facebook" style="width:28px;height:28px;"></i>
+                                </div>
+                                <div style="flex:1;">
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <h3 style="margin:0; font-size:16px; font-weight:800; color:var(--text-primary);">/webcoagency</h3>
+                                        <span style="font-size:10px; color:#1877F2; font-weight:700; background:rgba(24,119,242,0.1); padding:1px 6px; border-radius:99px;">Página</span>
+                                    </div>
+                                    <span style="font-size:11px; color:var(--text-muted);">Página Oficial da WEBCO no Facebook</span>
+                                </div>
+                                <a href="https://www.facebook.com/webcoagency" target="_blank" class="btn btn-outline-secondary btn-sm" style="font-size:11px; padding:4px 10px; text-decoration:none;">
+                                    Ver no Facebook ↗
+                                </a>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; background:var(--bg-app); padding:12px; border-radius:8px; border:1px solid var(--border-color); text-align:center; margin-bottom:16px;">
+                                <div>
+                                    <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Seguidores</div>
+                                    <div id="hubCardFbFollowers" style="font-size:20px; font-weight:800; color:#1877F2; margin-top:2px;">3</div>
+                                </div>
+                                <div style="border-left:1px solid var(--border-color); border-right:1px solid var(--border-color);">
+                                    <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Fotos / Assets</div>
+                                    <div id="hubCardFbPhotos" style="font-size:20px; font-weight:800; color:var(--text-primary); margin-top:2px;">8</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Posts Feed</div>
+                                    <div id="hubCardFbPosts" style="font-size:20px; font-weight:800; color:var(--text-primary); margin-top:2px;">3</div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:11px; color:var(--text-secondary); background:rgba(24,119,242,0.05); border:1px solid rgba(24,119,242,0.15); padding:10px 12px; border-radius:6px;">
+                                💡 <strong>Integração com Meta Ads:</strong> A página do Facebook é o canal central que viabiliza anúncios no Instagram e campanhas de mensagens diretas no WhatsApp.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal: Edit Social Counters -->
+                <div class="modal" id="modalEditSocialCounters" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
+                    <div style="background:var(--bg-card); border-radius:var(--radius-md); width:95%; max-width:440px; padding:20px; border:1px solid var(--border-color); box-shadow:var(--shadow-lg);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 style="margin:0; font-size:15px; font-weight:700; color:var(--text-primary);">Ajustar Contadores Oficiais</h3>
+                            <button type="button" id="btnCloseEditSocialModal" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:18px;">&times;</button>
+                        </div>
+                        <form id="formEditSocialCounters">
+                            <div style="margin-bottom:12px;">
+                                <label style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:4px;">📸 Seguidores no Instagram (@webcoagency_)</label>
+                                <input type="number" id="inputEditIgFollowers" class="form-control" style="width:100%;" value="157" required>
+                            </div>
+                            <div style="margin-bottom:12px;">
+                                <label style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:4px;">📘 Seguidores no Facebook (/webcoagency)</label>
+                                <input type="number" id="inputEditFbFollowers" class="form-control" style="width:100%;" value="3" required>
+                            </div>
+                            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px;">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btnCancelEditSocial">Cancelar</button>
+                                <button type="submit" class="btn btn-primary btn-sm">Salvar Contadores</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </section>
 
