@@ -4593,23 +4593,37 @@ let revenueByNicheChart = null;
 
 // Helpers & Formatting
 
-// Strict Manual Lead Identifier (ensures pipeline funnel shows exclusively manual leads)
+// Strict Manual Lead Identifier (ensures pipeline funnel shows exclusively manual leads & expansion clients)
 const isManualLead = (c) => {
     if (!c) return false;
-    const knownManualIds = ['c_storylens', 'c_cesar', 'c_estrevo', 'c_parana_ecoturismo', 'c_cromagraph', 'c_ariana', 'c_marta_lavras', 'c_shirlei_wordpress'];
+    // Client expansion deals are always manual pipeline deals
+    if (c.isExpansion === true) return true;
+
+    // Explicit known real manual client deals
+    const knownManualIds = ['c_storylens', 'c_cesar', 'c_estrevo', 'c_parana_ecoturismo', 'c_cromagraph', 'c_ariana', 'c_marta_lavras', 'c_shirlei_wordpress', 'c_marta_expansao'];
     if (knownManualIds.includes(c.id)) {
         return true;
     }
-    if (c.id && (c.id.startsWith('c_agente_') || c.id === 'c_lead_1' || c.id === 'c_lead_2' || c.id === 'c_lead_3' || c.id === 'c_formula_k')) {
+
+    // STRICT REJECTION: CSV batch import (c_17854660...) and agent leads
+    if (c.id && (c.id.startsWith('c_17854660') || c.id.startsWith('c_agente_') || c.id === 'c_lead_1' || c.id === 'c_lead_2' || c.id === 'c_lead_3' || c.id === 'c_formula_k')) {
         return false;
     }
+
     const src = (c.source || '').toLowerCase();
-    if (src.includes('agente') || src.includes('prospecção') || src.includes('prospeccao') || src.includes('maps') || src.includes('atendente') || src.includes('whatsapp / agente')) {
+    if (src.includes('agente') || src.includes('prospecção') || src.includes('prospeccao') || src.includes('maps') || src.includes('atendente') || src.includes('whatsapp') || src.includes('csv') || src.includes('planilha') || src.includes('import')) {
         return false;
     }
+
+    // Check notes for CSV or bot signatures
+    const notes = (c.notes || '').toLowerCase();
+    if (notes.includes('importado via planilha') || notes.includes('prospecção ativa')) {
+        return false;
+    }
+
     if (c.isManual === true) return true;
     if (c.isManual === false) return false;
-    if (c.id && /^c_\d+/.test(c.id)) return true;
+
     return false;
 };
 window.isManualLead = isManualLead;
@@ -5715,6 +5729,28 @@ function renderKanban() {
         return true;
     });
 
+    // Pipeline Sub-Type Filter ('all', 'expansion', 'followup')
+    state.pipelineTypeFilter = state.pipelineTypeFilter || 'all';
+    const typeFilterBtns = document.querySelectorAll(".pipeline-type-filter");
+    typeFilterBtns.forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-type") === state.pipelineTypeFilter);
+        btn.onclick = () => {
+            state.pipelineTypeFilter = btn.getAttribute("data-type");
+            renderKanban();
+        };
+    });
+
+    if (state.pipelineTypeFilter === 'expansion') {
+        filteredContacts = filteredContacts.filter(c => c.isExpansion === true);
+    } else if (state.pipelineTypeFilter === 'followup') {
+        filteredContacts = filteredContacts.filter(c => !!c.followUpDate);
+    }
+
+    const btnNewExpansion = document.getElementById("btnOpenNewExpansionPipeline");
+    if (btnNewExpansion) {
+        btnNewExpansion.onclick = () => openExpansionPipelineModal();
+    }
+
     // Calculate Sales Funnel Metrics
     const topLeads = filteredContacts.filter(c => c.status === 'lead' || c.status === 'contacted');
     const midLeads = filteredContacts.filter(c => c.status === 'interested' || c.status === 'proposal' || c.status === 'negotiating');
@@ -6006,21 +6042,50 @@ function renderKanban() {
 
             displayLeads.forEach(c => {
                 const card = document.createElement("div");
-                card.style = "background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; transition: all 0.2s;";
+                const isExp = c.isExpansion === true;
+                card.style = `background:var(--bg-app); border:1px solid ${isExp ? '#8b5cf6' : 'var(--border-color)'}; border-left:4px solid ${isExp ? '#8b5cf6' : 'var(--border-color)'}; border-radius:var(--radius-sm); padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; transition: all 0.2s;`;
                 
                 const hasValue = c.value && Number(c.value) > 0;
                 const cleanPhone = (c.phone || '').replace(/\D/g, '');
 
+                // Follow-up status check
+                let followUpHtml = '';
+                if (c.followUpDate) {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const isToday = c.followUpDate === todayStr;
+                    const isOverdue = c.followUpDate < todayStr && c.followUpStatus !== 'completed';
+                    const isDone = c.followUpStatus === 'completed';
+                    let fClass = isDone ? 'done' : isOverdue ? 'overdue' : isToday ? 'today' : 'pending';
+                    let fLabel = isDone ? `✅ Feito (${formatDateBr(c.followUpDate)})` : isOverdue ? `⚠️ Atrasado (${formatDateBr(c.followUpDate)})` : isToday ? `🔔 HOJE` : `📅 Follow-up: ${formatDateBr(c.followUpDate)}`;
+                    followUpHtml = `
+                        <div class="badge-followup ${fClass}" style="font-size:9px; padding:1px 5px;" title="Objetivo: ${c.followUpObjective || 'Follow-up'}">
+                            <i data-lucide="${isDone ? 'check-circle' : isOverdue ? 'alert-triangle' : 'calendar'}" style="width:9px;height:9px;"></i>
+                            <span>${fLabel}</span>
+                        </div>
+                    `;
+                }
+
                 card.innerHTML = `
                     <div style="min-width:0; flex:1; cursor:pointer;" class="funnel-lead-info-click" title="Clique para ver ficha completa">
+                        ${isExp ? `<div style="display:inline-flex; align-items:center; gap:3px; margin-bottom:2px;"><span class="badge-expansion-upsell" style="font-size:8px; padding:1px 5px;"><i data-lucide="rocket" style="width:9px;height:9px;"></i> CLIENTE EM EXPANSÃO</span></div>` : ''}
                         <strong style="color:var(--text-primary); font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</strong>
-                        <div style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.company || "Sem Empresa"} • ${c.niche || "Geral"}</div>
-                        ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:1px 5px; border-radius:3px; margin-top:2px;"><span>📦 ${c.productName}</span></div>` : ''}
-                        ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" style="font-size:10px; color:#25D366; display:inline-flex; align-items:center; gap:3px; text-decoration:none; margin-top:2px;"><span>📱 ${c.phone}</span></a>` : ''}
+                        <div style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            ${isExp && c.expansionBaseClient ? `<span style="color:#7c3aed; font-weight:600;">Já é Cliente: ${c.expansionBaseClient}</span> • ` : ''}
+                            ${c.company || "Sem Empresa"} • ${c.niche || "Geral"}
+                        </div>
+                        <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:2px;">
+                            ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:1px 5px; border-radius:3px;"><span>📦 ${c.productName}</span></div>` : ''}
+                            ${followUpHtml}
+                            ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" style="font-size:10px; color:#25D366; display:inline-flex; align-items:center; gap:3px; text-decoration:none;"><span>📱 ${c.phone}</span></a>` : ''}
+                        </div>
+                        ${c.followUpResult ? `<div class="followup-result-preview" style="font-size:9px; padding:2px 5px;" title="${c.followUpResult}"><i data-lucide="message-square" style="width:8px;height:8px;"></i> "${c.followUpResult}"</div>` : ''}
                     </div>
 
                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
                         <div style="display:flex; align-items:center; gap:4px;">
+                            <button type="button" class="btn-card-followup" onclick="event.stopPropagation(); openFollowUpModalForContact('${c.id}')" title="Registrar / Ver Follow-up" style="font-size:9px; padding:2px 5px;">
+                                <i data-lucide="calendar" style="width:10px;height:10px;"></i> Follow-up
+                            </button>
                             ${c.status !== 'won' ? `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente agora" style="padding:2px 6px; font-size:9.5px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px;"><i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente</button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
                             <!-- Quick Status inline selector -->
                             <select class="funnel-quick-status-sel" data-id="${c.id}" style="font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-primary); cursor:pointer; outline:none;" title="Alterar estágio">
@@ -6086,23 +6151,65 @@ function renderKanban() {
         contactsInStage.forEach(c => {
             const card = document.createElement("div");
             card.className = "kanban-card";
+            if (c.isExpansion) {
+                card.classList.add("kanban-card-expansion");
+            }
             card.setAttribute("draggable", "true");
             card.setAttribute("data-id", c.id);
             card.setAttribute("data-status", c.status);
             
+            // Follow-up status check
+            let followUpBadgeHtml = '';
+            if (c.followUpDate) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                const isToday = c.followUpDate === todayStr;
+                const isOverdue = c.followUpDate < todayStr && c.followUpStatus !== 'completed';
+                const isDone = c.followUpStatus === 'completed';
+                let fClass = isDone ? 'done' : isOverdue ? 'overdue' : isToday ? 'today' : 'pending';
+                let fLabel = isDone ? `✅ Feito (${formatDateBr(c.followUpDate)})` : isOverdue ? `⚠️ Atrasado (${formatDateBr(c.followUpDate)})` : isToday ? `🔔 HOJE` : `📅 Follow-up: ${formatDateBr(c.followUpDate)}`;
+                followUpBadgeHtml = `
+                    <div class="badge-followup ${fClass}" title="Objetivo: ${c.followUpObjective || 'Follow-up'}">
+                        <i data-lucide="${isDone ? 'check-circle' : isOverdue ? 'alert-triangle' : 'calendar'}" style="width:10px;height:10px;"></i>
+                        <span>${fLabel}</span>
+                    </div>
+                `;
+            }
+
+            const expansionBadgeHtml = c.isExpansion ? `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span class="badge-expansion-upsell"><i data-lucide="rocket" style="width:10px;height:10px;"></i> CLIENTE EM EXPANSÃO</span>
+                </div>
+                ${c.expansionBaseClient ? `<div class="expansion-base-customer"><i data-lucide="shield-check" style="width:10px;height:10px;"></i> Já é Cliente: <strong>${c.expansionBaseClient}</strong></div>` : ''}
+            ` : '';
+
+            const followUpResultHtml = c.followUpResult ? `
+                <div class="followup-result-preview" title="${c.followUpResult}">
+                    <i data-lucide="message-square" style="width:9px;height:9px;color:var(--text-muted);flex-shrink:0;"></i>
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">"${c.followUpResult}"</span>
+                </div>
+            ` : '';
+
             card.innerHTML = `
                 <div class="kanban-card-drag-handle">
                     <i data-lucide="grip-vertical" style="width:14px; height:14px;"></i>
                 </div>
                 <div class="kanban-card-content">
+                    ${expansionBadgeHtml}
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:4px;">
                         <h4 class="kanban-card-title" style="margin:0;">${c.name}</h4>
-                        ${c.status !== 'won' ? `<button type="button" class="btn-kanban-convert" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente (Criar Cliente)" style="padding:2px 6px; font-size:9px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px; flex-shrink:0;">
-                            <i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente
-                        </button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
+                        <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+                            <button type="button" class="btn-card-followup" onclick="event.stopPropagation(); openFollowUpModalForContact('${c.id}')" title="Registrar / Ver Follow-up">
+                                <i data-lucide="calendar" style="width:9px;height:9px;"></i> Follow-up
+                            </button>
+                            ${c.status !== 'won' ? `<button type="button" class="btn-kanban-convert" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente (Criar Cliente)" style="padding:2px 6px; font-size:9px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px; flex-shrink:0;">
+                                <i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente
+                            </button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
+                        </div>
                     </div>
                     <div class="kanban-card-company">${c.company || "Sem Empresa"} <small style="color:var(--text-muted);font-size:9px;">(${c.niche || "Outro"})</small></div>
                     ${c.productName ? `<div style="display:inline-flex; align-items:center; gap:3px; background:rgba(79,70,229,0.08); color:var(--color-primary); font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:4px; margin: 3px 0;"><i data-lucide="package" style="width:10px;height:10px;"></i> ${c.productName}</div>` : ''}
+                    ${followUpBadgeHtml}
+                    ${followUpResultHtml}
                     <div class="kanban-card-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
                         <div style="display:flex; align-items:center; gap:3px;">
                             <span class="kanban-card-value" onclick="event.stopPropagation(); promptEditLeadValue('${c.id}', ${c.value || 0})" title="Clique para editar valor estimado" style="cursor:pointer; display:inline-flex; align-items:center; gap:2px; font-weight:700;">
@@ -6208,49 +6315,127 @@ function renderCustomers() {
     const env = getEnv();
     const searchVal = document.getElementById("globalSearch").value.toLowerCase();
     
+    // Group all services by client company (or name if no company)
+    const allGrouped = [];
+    env.customers.forEach(cust => {
+        const key = String(cust.company || cust.name || "").trim();
+        let existing = allGrouped.find(g => String(g.company || g.clientName || "").trim() === key);
+        if (!existing) {
+            existing = {
+                clientName: cust.name,
+                company: cust.company,
+                niche: cust.niche,
+                services: [],
+                status: "inactive",
+                followUpDate: cust.followUpDate || null,
+                followUpStatus: cust.followUpStatus || 'pending',
+                followUpObjective: cust.followUpObjective || '',
+                followUpResult: cust.followUpResult || '',
+                isExpansion: cust.isExpansion || false,
+                expansionProduct: cust.expansionProduct || '',
+                hasPipelineExpansion: false,
+                pipelineExpansionDeal: null
+            };
+            allGrouped.push(existing);
+        }
+        existing.services.push(cust);
+        if (cust.status === "active") {
+            existing.status = "active";
+        }
+        if (cust.followUpDate) {
+            existing.followUpDate = cust.followUpDate;
+            existing.followUpStatus = cust.followUpStatus || existing.followUpStatus;
+            existing.followUpObjective = cust.followUpObjective || existing.followUpObjective;
+            existing.followUpResult = cust.followUpResult || existing.followUpResult;
+        }
+        if (cust.isExpansion) {
+            existing.isExpansion = true;
+            existing.expansionProduct = cust.expansionProduct || existing.expansionProduct;
+        }
+    });
+
+    // Cross-link any active expansion deals in the pipeline
+    allGrouped.forEach(g => {
+        const clientNameNorm = (g.company || g.clientName || "").toLowerCase();
+        const pipelineDeal = env.contacts.find(c => 
+            (c.isExpansion === true || c.id === 'c_marta_expansao') &&
+            ((c.company && c.company.toLowerCase().includes(clientNameNorm)) || 
+             (c.name && c.name.toLowerCase().includes(clientNameNorm)) ||
+             (c.expansionBaseClient && c.expansionBaseClient.toLowerCase().includes(clientNameNorm)))
+        );
+        if (pipelineDeal) {
+            g.hasPipelineExpansion = true;
+            g.pipelineExpansionDeal = pipelineDeal;
+            if (!g.followUpDate && pipelineDeal.followUpDate) {
+                g.followUpDate = pipelineDeal.followUpDate;
+                g.followUpStatus = pipelineDeal.followUpStatus;
+                g.followUpObjective = pipelineDeal.followUpObjective;
+                g.followUpResult = pipelineDeal.followUpResult;
+            }
+        }
+    });
+
+    // Update tab pill counts
+    const expansionCount = allGrouped.filter(g => g.hasPipelineExpansion || g.isExpansion).length;
+    const followupCount = allGrouped.filter(g => g.followUpDate && g.followUpStatus !== 'completed').length;
+    if (document.getElementById("custBadgeExpansionCount")) {
+        document.getElementById("custBadgeExpansionCount").innerText = expansionCount;
+    }
+    if (document.getElementById("custBadgeFollowupCount")) {
+        document.getElementById("custBadgeFollowupCount").innerText = followupCount;
+    }
+
     // Bind tab buttons
     const tabBtns = document.querySelectorAll('.customers-tab-btn');
     tabBtns.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.custtab === custTabFilter);
         btn.onclick = () => { custTabFilter = btn.dataset.custtab; renderCustomers(); };
     });
-    
-    let filtered = [...env.customers];
-    
-    // Filter by tab
-    if (custTabFilter === 'active') filtered = filtered.filter(c => c.status === 'active');
-    else if (custTabFilter === 'inactive') filtered = filtered.filter(c => c.status !== 'active');
-    
+
+    // Filter grouped clients based on tab
+    let displayGrouped = [...allGrouped];
+    if (custTabFilter === 'active') {
+        displayGrouped = displayGrouped.filter(g => g.status === 'active');
+    } else if (custTabFilter === 'inactive') {
+        displayGrouped = displayGrouped.filter(g => g.status !== 'active');
+    } else if (custTabFilter === 'expansion') {
+        displayGrouped = displayGrouped.filter(g => g.hasPipelineExpansion || g.isExpansion);
+    } else if (custTabFilter === 'followup') {
+        displayGrouped = displayGrouped.filter(g => !!g.followUpDate);
+    }
+
+    // Search filter
     if (searchVal) {
-        filtered = filtered.filter(cust => 
-            (cust.name || '').toLowerCase().includes(searchVal) ||
-            (cust.company && cust.company.toLowerCase().includes(searchVal)) ||
-            (cust.niche && cust.niche.toLowerCase().includes(searchVal)) ||
-            (cust.productName || '').toLowerCase().includes(searchVal)
+        displayGrouped = displayGrouped.filter(g => 
+            (g.clientName || '').toLowerCase().includes(searchVal) ||
+            (g.company && g.company.toLowerCase().includes(searchVal)) ||
+            (g.niche && g.niche.toLowerCase().includes(searchVal)) ||
+            (g.followUpObjective && g.followUpObjective.toLowerCase().includes(searchVal)) ||
+            (g.followUpResult && g.followUpResult.toLowerCase().includes(searchVal)) ||
+            g.services.some(s => (s.productName || '').toLowerCase().includes(searchVal))
         );
     }
-    
-    // Financials calculations
-    const activeCustomers = filtered.filter(c => c.status === "active");
+
+    // Financials calculations (on active customers)
+    const activeCustomers = env.customers.filter(c => c.status === "active");
     const mrrTotal = activeCustomers
         .filter(c => c.type === "monthly")
         .reduce((sum, c) => sum + c.value, 0);
 
-    const ltvTotal = filtered.reduce((sum, cust) => {
+    const ltvTotal = env.customers.reduce((sum, cust) => {
         if (cust.status === "active") {
             return sum + (cust.type === "monthly" ? cust.value * 6 : cust.type === "yearly" ? cust.value : cust.value);
         }
         return sum + (cust.type === "single" ? cust.value : 0);
     }, 0);
 
-    // Calculate unique active clients (by company name, or contact name if no company)
     const uniqueActiveClients = new Set();
     activeCustomers.forEach(c => {
         const nameKey = String(c.company || c.name || "").trim().toLowerCase();
         if (nameKey) uniqueActiveClients.add(nameKey);
     });
 
-    // Update DOM
+    // Update DOM KPIs
     document.getElementById("kpiMRR").innerText = formatCurrency(mrrTotal);
     document.getElementById("kpiCustomerLTV").innerText = formatCurrency(ltvTotal);
     document.getElementById("kpiActiveCustomers").innerText = uniqueActiveClients.size;
@@ -6259,35 +6444,14 @@ function renderCustomers() {
     const emptyState = document.getElementById("customersEmptyState");
     tbody.innerHTML = "";
 
-    if (filtered.length === 0) {
+    if (displayGrouped.length === 0) {
         emptyState.classList.remove("hidden");
         document.getElementById("customersTable").classList.add("hidden");
     } else {
         emptyState.classList.add("hidden");
         document.getElementById("customersTable").classList.remove("hidden");
 
-        // Group services by client company (or name if no company)
-        const grouped = [];
-        filtered.forEach(cust => {
-            const key = String(cust.company || cust.name || "").trim();
-            let existing = grouped.find(g => String(g.company || g.clientName || "").trim() === key);
-            if (!existing) {
-                existing = {
-                    clientName: cust.name,
-                    company: cust.company,
-                    niche: cust.niche,
-                    services: [],
-                    status: "inactive"
-                };
-                grouped.push(existing);
-            }
-            existing.services.push(cust);
-            if (cust.status === "active") {
-                existing.status = "active";
-            }
-        });
-
-        grouped.forEach(group => {
+        displayGrouped.forEach(group => {
             const tr = document.createElement("tr");
             
             const totalActiveValue = group.services
@@ -6311,12 +6475,24 @@ function renderCustomers() {
                 });
             });
 
-            const contactNames = allContactIds
-                .map(id => {
-                    const c = env.contacts.find(x => x.id === id);
-                    return c ? c.name : null;
-                })
-                .filter(Boolean);
+            // Follow-up tag calculation
+            let followUpTagHtml = '';
+            if (group.followUpDate) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                const isToday = group.followUpDate === todayStr;
+                const isOverdue = group.followUpDate < todayStr && group.followUpStatus !== 'completed';
+                const isDone = group.followUpStatus === 'completed';
+                const statusClass = isDone ? 'completed' : isOverdue ? 'overdue' : isToday ? 'today' : 'pending';
+                const iconName = isDone ? 'check-circle' : isOverdue ? 'alert-triangle' : isToday ? 'bell' : 'calendar';
+                const labelText = isDone ? `Feito (${formatDateBr(group.followUpDate)})` : isOverdue ? `Atrasado (${formatDateBr(group.followUpDate)})` : isToday ? `Hoje` : formatDateBr(group.followUpDate);
+                
+                followUpTagHtml = `
+                    <div class="customer-followup-tag ${statusClass}">
+                        <i data-lucide="${iconName}" style="width:11px;height:11px;"></i>
+                        <span>${labelText}</span>
+                    </div>
+                `;
+            }
 
             tr.innerHTML = `
                 <td>
@@ -6324,6 +6500,7 @@ function renderCustomers() {
                         <div class="contact-avatar">${getInitials(group.company || group.clientName)}</div>
                         <div>
                             <span style="font-weight: 600; display: block; font-size:13px;">${group.company || group.clientName || '-'}</span>
+                            ${group.clientName && group.company && group.clientName !== group.company ? `<small style="font-size:10px; color:var(--text-muted);">${group.clientName}</small>` : ''}
                         </div>
                     </div>
                 </td>
@@ -6342,7 +6519,28 @@ function renderCustomers() {
                     </span>
                 </td>
                 <td>
-                    <div class="kanban-card-actions" style="display: flex; gap: 6px;">
+                    <div class="customer-followup-cell">
+                        ${group.hasPipelineExpansion ? `
+                            <div class="customer-expansion-tag" title="Oportunidade ativa no Funil na etapa ${translateStatus(group.pipelineExpansionDeal.status)}">
+                                <i data-lucide="rocket" style="width:11px;height:11px;"></i>
+                                <span>Funil: ${group.pipelineExpansionDeal.expansionProduct || group.pipelineExpansionDeal.productName || 'Novo Serviço'} (${formatCurrency(group.pipelineExpansionDeal.value)})</span>
+                            </div>
+                        ` : ''}
+                        ${group.followUpDate ? `
+                            ${followUpTagHtml}
+                            ${group.followUpObjective ? `<div class="customer-followup-obj" title="${group.followUpObjective}">🎯 ${group.followUpObjective}</div>` : ''}
+                            ${group.followUpResult ? `<div class="customer-followup-res" title="${group.followUpResult}">💬 ${group.followUpResult}</div>` : ''}
+                        ` : (!group.hasPipelineExpansion ? `<span style="font-size:10px; color:var(--text-muted); font-style:italic;">Sem follow-up</span>` : '')}
+                    </div>
+                </td>
+                <td>
+                    <div class="kanban-card-actions" style="display: flex; gap: 4px; align-items: center; justify-content: flex-end;">
+                        <button class="btn btn-secondary btn-xs btn-followup-client" title="Registrar / Agendar Follow-up" style="font-size: 10px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 4px; color: #d97706; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.06);">
+                            <i data-lucide="calendar" style="width:11px;height:11px;"></i> Follow-up
+                        </button>
+                        <button class="btn btn-secondary btn-xs btn-expansion-client" title="Inserir Oportunidade de Expansão (Upsell) no Funil" style="font-size: 10px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 4px; color: #8b5cf6; border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.06);">
+                            <i data-lucide="rocket" style="width:11px;height:11px;"></i> Expansão
+                        </button>
                         <button class="btn-icon-only btn-edit-customer" title="Editar Cliente" data-key="${key}"><i data-lucide="pencil" style="width:13px;height:13px;"></i></button>
                         <button class="btn-icon-only btn-toggle-customer-status" title="${group.status === 'active' ? 'Inativar' : 'Ativar'}" data-key="${key}">
                             <i data-lucide="${group.status === 'active' ? 'user-x' : 'user-check'}" style="width:13px;height:13px;"></i>
@@ -6357,6 +6555,16 @@ function renderCustomers() {
             // Bind click to open details modal
             tr.querySelector(".btn-view-client-services").onclick = () => {
                 openClientServicesModal(key);
+            };
+
+            // Bind follow-up modal button
+            tr.querySelector(".btn-followup-client").onclick = () => {
+                openCustomerFollowUpModal(key, group);
+            };
+
+            // Bind expansion pipeline modal button
+            tr.querySelector(".btn-expansion-client").onclick = () => {
+                openExpansionPipelineModal(key, group);
             };
 
             // Bind edit customer button
@@ -8311,6 +8519,374 @@ document.getElementById("conversionForm").addEventListener("submit", (e) => {
     document.getElementById("conversionModal").classList.remove("active");
     renderAll();
 });
+
+// ==========================================
+// FOLLOW-UP & EXPANSÃO (UPSELL) CONTROLS
+// ==========================================
+
+function openCustomerFollowUpModal(clientKey, groupData = null) {
+    const env = getEnv();
+    const modal = document.getElementById("followUpModal");
+    if (!modal) return;
+
+    const group = groupData || (() => {
+        const custs = env.customers.filter(c => String(c.company || c.name || "").trim() === clientKey);
+        if (!custs.length) return null;
+        return {
+            clientName: custs[0].name,
+            company: custs[0].company,
+            followUpDate: custs[0].followUpDate,
+            followUpStatus: custs[0].followUpStatus,
+            followUpObjective: custs[0].followUpObjective,
+            followUpResult: custs[0].followUpResult,
+            services: custs
+        };
+    })();
+
+    const displayName = group ? (group.company || group.clientName || clientKey) : clientKey;
+    document.getElementById("followUpModalTitle").innerText = `Registrar Follow-up • ${displayName}`;
+    document.getElementById("followUpModalSubtitle").innerText = `Cliente Base: ${displayName}`;
+    
+    document.getElementById("followUpTargetType").value = "customer";
+    document.getElementById("followUpTargetKey").value = clientKey;
+    document.getElementById("followUpTargetId").value = (group && group.services && group.services[0]) ? group.services[0].id : "";
+
+    document.getElementById("followUpDateInput").value = (group && group.followUpDate) ? group.followUpDate : new Date().toISOString().split('T')[0];
+    document.getElementById("followUpStatusInput").value = (group && group.followUpStatus) ? group.followUpStatus : "pending";
+    document.getElementById("followUpObjectiveInput").value = (group && group.followUpObjective) ? group.followUpObjective : "";
+    document.getElementById("followUpResultInput").value = (group && group.followUpResult) ? group.followUpResult : "";
+
+    const chk = document.getElementById("followUpSendToPipelineCheckbox");
+    const pOpts = document.getElementById("followUpPipelineOptions");
+    chk.checked = false;
+    pOpts.classList.add("hidden");
+
+    modal.classList.add("active");
+    safeCreateIcons();
+}
+window.openCustomerFollowUpModal = openCustomerFollowUpModal;
+
+function openFollowUpModalForContact(contactId) {
+    const env = getEnv();
+    const modal = document.getElementById("followUpModal");
+    if (!modal) return;
+
+    const contact = env.contacts.find(c => c.id === contactId);
+    if (!contact) return;
+
+    document.getElementById("followUpModalTitle").innerText = `Registrar Follow-up • ${contact.name}`;
+    document.getElementById("followUpModalSubtitle").innerText = contact.company ? `${contact.company} (${contact.niche || 'Geral'})` : (contact.isExpansion ? 'Oportunidade de Expansão' : 'Lead');
+    
+    document.getElementById("followUpTargetType").value = "contact";
+    document.getElementById("followUpTargetId").value = contact.id;
+    document.getElementById("followUpTargetKey").value = String(contact.company || contact.name || "").trim();
+
+    document.getElementById("followUpDateInput").value = contact.followUpDate || new Date().toISOString().split('T')[0];
+    document.getElementById("followUpStatusInput").value = contact.followUpStatus || "pending";
+    document.getElementById("followUpObjectiveInput").value = contact.followUpObjective || "";
+    document.getElementById("followUpResultInput").value = contact.followUpResult || "";
+
+    const chk = document.getElementById("followUpSendToPipelineCheckbox");
+    const pOpts = document.getElementById("followUpPipelineOptions");
+    chk.checked = contact.isExpansion === true;
+    if (chk.checked) {
+        pOpts.classList.remove("hidden");
+        document.getElementById("followUpPipelineStage").value = contact.status || "negotiating";
+        document.getElementById("followUpExpansionVal").value = contact.value || "";
+    } else {
+        pOpts.classList.add("hidden");
+    }
+
+    modal.classList.add("active");
+    safeCreateIcons();
+}
+window.openFollowUpModalForContact = openFollowUpModalForContact;
+
+function openExpansionPipelineModal(clientKey = null) {
+    const env = getEnv();
+    const modal = document.getElementById("expansionPipelineModal");
+    if (!modal) return;
+
+    const clientSelect = document.getElementById("expansionClientSelect");
+    clientSelect.innerHTML = "";
+
+    // Build unique list of clients
+    const clientsMap = new Map();
+    env.customers.forEach(c => {
+        const key = String(c.company || c.name || "").trim();
+        if (key && !clientsMap.has(key)) {
+            clientsMap.set(key, c);
+        }
+    });
+
+    if (clientsMap.size === 0) {
+        showToast("Cadastre ou converta um cliente antes de criar expansão.", "error");
+        return;
+    }
+
+    clientsMap.forEach((cust, key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.innerText = `${cust.company || cust.name} (${cust.niche || 'Geral'}) - Serviço atual: ${cust.productName || 'Site'}`;
+        if (clientKey && key === clientKey) opt.selected = true;
+        clientSelect.appendChild(opt);
+    });
+
+    document.getElementById("expansionClientKey").value = clientKey || clientSelect.value;
+    document.getElementById("expansionProductSelect").value = "Automação / Integração WordPress";
+    document.getElementById("expansionValueInput").value = "400";
+    document.getElementById("expansionStageSelect").value = "interested";
+    document.getElementById("expansionFollowUpDate").value = new Date().toISOString().split('T')[0];
+    document.getElementById("expansionNotesInput").value = "";
+
+    modal.classList.add("active");
+    safeCreateIcons();
+}
+window.openExpansionPipelineModal = openExpansionPipelineModal;
+
+// Wire Quick Objective buttons
+document.querySelectorAll(".btn-quick-obj").forEach(btn => {
+    btn.onclick = () => {
+        const objInput = document.getElementById("followUpObjectiveInput");
+        if (objInput) {
+            objInput.value = btn.getAttribute("data-obj");
+        }
+    };
+});
+
+// Wire Follow-up Pipeline checkbox toggle
+const followUpPipelineCheckbox = document.getElementById("followUpSendToPipelineCheckbox");
+if (followUpPipelineCheckbox) {
+    followUpPipelineCheckbox.onchange = (e) => {
+        const opts = document.getElementById("followUpPipelineOptions");
+        if (opts) {
+            opts.classList.toggle("hidden", !e.target.checked);
+        }
+    };
+}
+
+// Wire Follow-up Modal Close Buttons
+const btnCloseFollowUp = document.getElementById("btnCloseFollowUpModal");
+if (btnCloseFollowUp) btnCloseFollowUp.onclick = () => document.getElementById("followUpModal").classList.remove("active");
+const btnCancelFollowUp = document.getElementById("btnCancelFollowUpModal");
+if (btnCancelFollowUp) btnCancelFollowUp.onclick = () => document.getElementById("followUpModal").classList.remove("active");
+
+// Wire Expansion Modal Close Buttons
+const btnCloseExpansion = document.getElementById("btnCloseExpansionModal");
+if (btnCloseExpansion) btnCloseExpansion.onclick = () => document.getElementById("expansionPipelineModal").classList.remove("active");
+const btnCancelExpansion = document.getElementById("btnCancelExpansionModal");
+if (btnCancelExpansion) btnCancelExpansion.onclick = () => document.getElementById("expansionPipelineModal").classList.remove("active");
+
+// Handle Follow-up Form Submission
+const followUpForm = document.getElementById("followUpForm");
+if (followUpForm) {
+    followUpForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const env = getEnv();
+        const targetType = document.getElementById("followUpTargetType").value;
+        const targetId = document.getElementById("followUpTargetId").value;
+        const targetKey = document.getElementById("followUpTargetKey").value;
+
+        const fDate = document.getElementById("followUpDateInput").value;
+        const fStatus = document.getElementById("followUpStatusInput").value;
+        const fObj = document.getElementById("followUpObjectiveInput").value.trim();
+        const fRes = document.getElementById("followUpResultInput").value.trim();
+        const sendToPipeline = document.getElementById("followUpSendToPipelineCheckbox")?.checked || false;
+        const pStage = document.getElementById("followUpPipelineStage")?.value || 'negotiating';
+        const pVal = parseFloat(document.getElementById("followUpExpansionVal")?.value) || 0;
+
+        if (targetType === "customer") {
+            // Update all customer services under this clientKey
+            const matchedServices = env.customers.filter(c => String(c.company || c.name || "").trim() === targetKey);
+            matchedServices.forEach(cust => {
+                cust.followUpDate = fDate;
+                cust.followUpStatus = fStatus;
+                cust.followUpObjective = fObj;
+                cust.followUpResult = fRes;
+            });
+
+            // Also update any linked contact in env.contacts
+            const matchedContacts = env.contacts.filter(c => 
+                (c.company && String(c.company).trim() === targetKey) ||
+                (c.name && String(c.name).trim() === targetKey)
+            );
+            matchedContacts.forEach(c => {
+                c.followUpDate = fDate;
+                c.followUpStatus = fStatus;
+                c.followUpObjective = fObj;
+                c.followUpResult = fRes;
+                if (!c.timeline) c.timeline = [];
+                c.timeline.push({
+                    id: "act_" + Date.now(),
+                    type: "note",
+                    description: `Follow-up registrado (${fStatus}): ${fObj}. Resultado: ${fRes || 'Sem notas adicionais'}.`,
+                    timestamp: new Date().toISOString()
+                });
+            });
+
+            // If user checked "Incluir no funil de vendas como Cliente em Expansão"
+            if (sendToPipeline && matchedServices.length > 0) {
+                const base = matchedServices[0];
+                let expansionContact = env.contacts.find(c => 
+                    c.isExpansion === true &&
+                    String(c.company || c.name || "").trim() === targetKey
+                );
+
+                if (!expansionContact) {
+                    expansionContact = {
+                        id: "c_expansao_" + Date.now(),
+                        name: base.name || base.company,
+                        company: base.company || base.name,
+                        niche: base.niche || 'Serviços',
+                        status: pStage,
+                        value: pVal,
+                        productName: fObj || 'Oportunidade de Expansão',
+                        expansionProduct: fObj || 'Oportunidade de Expansão',
+                        expansionBaseClient: base.company || base.name,
+                        isManual: true,
+                        isExpansion: true,
+                        followUpDate: fDate,
+                        followUpStatus: fStatus,
+                        followUpObjective: fObj,
+                        followUpResult: fRes,
+                        notes: `🚀 Oportunidade de Expansão para cliente existente: ${base.company || base.name}.\n${fObj}\nResultado: ${fRes}`,
+                        createdAt: new Date().toISOString(),
+                        timeline: [
+                            {
+                                id: "act_" + Date.now(),
+                                type: "note",
+                                description: `Cliente adicionado ao Funil de Vendas na etapa [${translateStatus(pStage)}] como Oportunidade de Expansão.`,
+                                timestamp: new Date().toISOString()
+                            }
+                        ]
+                    };
+                    env.contacts.push(expansionContact);
+                } else {
+                    expansionContact.status = pStage;
+                    if (pVal > 0) expansionContact.value = pVal;
+                    expansionContact.followUpDate = fDate;
+                    expansionContact.followUpStatus = fStatus;
+                    expansionContact.followUpObjective = fObj;
+                    expansionContact.followUpResult = fRes;
+                }
+            }
+        } else if (targetType === "contact") {
+            const contact = env.contacts.find(c => c.id === targetId);
+            if (contact) {
+                contact.followUpDate = fDate;
+                contact.followUpStatus = fStatus;
+                contact.followUpObjective = fObj;
+                contact.followUpResult = fRes;
+
+                if (sendToPipeline) {
+                    contact.isExpansion = true;
+                    contact.status = pStage;
+                    if (pVal > 0) contact.value = pVal;
+                }
+
+                if (!contact.timeline) contact.timeline = [];
+                contact.timeline.push({
+                    id: "act_" + Date.now(),
+                    type: "note",
+                    description: `Follow-up registrado (${fStatus}): ${fObj}. Resultado: ${fRes || 'Sem notas adicionais'}.`,
+                    timestamp: new Date().toISOString()
+                });
+
+                // Also sync back to customer if matching
+                const matchedCusts = env.customers.filter(cust => 
+                    (cust.contactId === contact.id) ||
+                    (contact.company && String(cust.company).trim() === String(contact.company).trim())
+                );
+                matchedCusts.forEach(cust => {
+                    cust.followUpDate = fDate;
+                    cust.followUpStatus = fStatus;
+                    cust.followUpObjective = fObj;
+                    cust.followUpResult = fRes;
+                });
+            }
+        }
+
+        saveState();
+        document.getElementById("followUpModal").classList.remove("active");
+        renderAll();
+        showToast("✅ Follow-up registrado com sucesso!", "success");
+    });
+}
+
+// Handle Expansion Pipeline Form Submission
+const expansionPipelineForm = document.getElementById("expansionPipelineForm");
+if (expansionPipelineForm) {
+    expansionPipelineForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const env = getEnv();
+        const clientKey = document.getElementById("expansionClientSelect").value;
+        const expProduct = document.getElementById("expansionProductSelect").value.trim();
+        const expVal = parseFloat(document.getElementById("expansionValueInput").value) || 0;
+        const expStage = document.getElementById("expansionStageSelect").value;
+        const expFollowUpDate = document.getElementById("expansionFollowUpDate").value;
+        const expNotes = document.getElementById("expansionNotesInput").value.trim();
+
+        // Find customer data
+        const matchedCusts = env.customers.filter(c => String(c.company || c.name || "").trim() === clientKey);
+        const baseCust = matchedCusts[0] || { name: clientKey, company: clientKey, niche: 'Serviços' };
+        
+        // Find existing contact info for phone/email if possible
+        const linkedContact = env.contacts.find(c => 
+            (baseCust.contactId && c.id === baseCust.contactId) ||
+            (c.company && String(c.company).trim() === clientKey) ||
+            (c.name && String(c.name).trim() === clientKey)
+        );
+
+        // Check if an expansion deal already exists or create new
+        const newDeal = {
+            id: "c_expansao_" + Date.now(),
+            name: baseCust.name || baseCust.company || clientKey,
+            company: baseCust.company || baseCust.name || clientKey,
+            phone: linkedContact ? linkedContact.phone : (baseCust.phone || ''),
+            email: linkedContact ? linkedContact.email : (baseCust.email || ''),
+            niche: baseCust.niche || 'Serviços',
+            status: expStage,
+            value: sanitizeLeadValue(expVal),
+            productName: expProduct,
+            expansionProduct: expProduct,
+            expansionBaseClient: baseCust.company || baseCust.name || clientKey,
+            isManual: true,
+            isExpansion: true,
+            followUpDate: expFollowUpDate || null,
+            followUpStatus: 'pending',
+            followUpObjective: expNotes || `Oportunidade de expansão: ${expProduct}`,
+            followUpResult: '',
+            notes: `🚀 Oportunidade de Expansão (Upsell) para cliente existente: ${baseCust.company || baseCust.name}.\nServiço: ${expProduct}.\n${expNotes}`,
+            createdAt: new Date().toISOString(),
+            timeline: [
+                {
+                    id: "act_" + Date.now(),
+                    type: "note",
+                    description: `Oportunidade de Expansão criada no Funil de Vendas na etapa [${translateStatus(expStage)}] para o serviço [${expProduct}] no valor de ${formatCurrency(expVal)}.`,
+                    timestamp: new Date().toISOString()
+                }
+            ]
+        };
+
+        env.contacts.push(newDeal);
+
+        // Update customer follow-up info too
+        matchedCusts.forEach(c => {
+            c.isExpansion = true;
+            c.expansionProduct = expProduct;
+            if (expFollowUpDate) {
+                c.followUpDate = expFollowUpDate;
+                c.followUpStatus = 'pending';
+                c.followUpObjective = expNotes || `Expansão: ${expProduct}`;
+            }
+        });
+
+        saveState();
+        document.getElementById("expansionPipelineModal").classList.remove("active");
+        renderAll();
+        showToast(`🚀 Cliente "${newDeal.company}" adicionado ao Funil na etapa "${translateStatus(expStage)}" como Expansão!`, "success");
+    });
+}
 
 // Import Modal Triggers
 function setupOpenImportButton() {

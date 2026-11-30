@@ -4074,7 +4074,11 @@
               "description": "Venda de site fechada por R$ 400,00 + R$ 40,00/mês de recorrência. Lavras Noticias.",
               "timestamp": "2026-11-30T05:37:02.999Z"
             }
-          ]
+          ],
+          "followUpDate": "2026-12-05",
+          "followUpStatus": "pending",
+          "followUpObjective": "Check-in pós-publicação do site Lavras Notícias e apresentar automação de posts",
+          "followUpResult": "Site no ar com R$ 40/mês de hospedagem garantido. Cliente super elogiou o resultado."
         },
         {
           "id": "c_shirlei_wordpress",
@@ -4098,6 +4102,39 @@
               "type": "note",
               "description": "Venda fechada via indicação da Marta (Lavras Noticias). Automação WordPress para criar posts. Valor recebido, entrega pendente.",
               "timestamp": "2026-11-30T05:37:02.999Z"
+            }
+          ],
+          "followUpDate": "2026-12-03",
+          "followUpStatus": "pending",
+          "followUpObjective": "Homologação da entrega da automação WordPress e proposta de manutenção mensal",
+          "followUpResult": "Valor de R$ 400 pago integralmente adiantado. Integração em fase de testes finais."
+        },
+        {
+          "id": "c_marta_expansao",
+          "name": "Marta",
+          "company": "Lavras Noticias",
+          "phone": "+55 11 94700-4876",
+          "email": "",
+          "niche": "Serviços",
+          "status": "interested",
+          "value": 400,
+          "productName": "Automação de Posts & SEO Local",
+          "expansionProduct": "Automação de Posts & SEO Local",
+          "expansionBaseClient": "Lavras Noticias",
+          "isManual": true,
+          "isExpansion": true,
+          "followUpDate": "2026-12-05",
+          "followUpStatus": "pending",
+          "followUpObjective": "Apresentar integração automática de notícias no portal e redes",
+          "followUpResult": "Demonstrou interesse na automação após indicação da Shirlei.",
+          "notes": "🚀 Oportunidade de Expansão (Upsell) para cliente existente: Lavras Noticias.\nServiço: Automação de Posts & SEO Local.\nDemonstrou interesse na automação após indicação da Shirlei.",
+          "createdAt": "2026-11-30T03:00:00.000Z",
+          "timeline": [
+            {
+              "id": "act_marta_exp_1",
+              "type": "note",
+              "description": "Cliente adicionado ao Funil de Vendas na etapa [Interessados] como Oportunidade de Expansão (Upsell).",
+              "timestamp": "2026-11-30T03:00:00.000Z"
             }
           ]
         }
@@ -4452,7 +4489,13 @@
           "value": 400,
           "type": "single",
           "status": "active",
-          "createdAt": "2026-11-30T05:37:02.999Z"
+          "createdAt": "2026-11-30T05:37:02.999Z",
+          "followUpDate": "2026-12-05",
+          "followUpStatus": "pending",
+          "followUpObjective": "Check-in pós-publicação do site Lavras Notícias e apresentar automação de posts",
+          "followUpResult": "Site no ar com R$ 40/mês de hospedagem garantido. Cliente super elogiou o resultado.",
+          "isExpansion": true,
+          "expansionProduct": "Automação de Posts & SEO Local"
         },
         {
           "id": "cust_marta_recorrencia",
@@ -4464,7 +4507,13 @@
           "value": 40,
           "type": "monthly",
           "status": "active",
-          "createdAt": "2026-11-30T05:37:02.999Z"
+          "createdAt": "2026-11-30T05:37:02.999Z",
+          "followUpDate": "2026-12-05",
+          "followUpStatus": "pending",
+          "followUpObjective": "Check-in pós-publicação do site Lavras Notícias e apresentar automação de posts",
+          "followUpResult": "Site no ar com R$ 40/mês de hospedagem garantido. Cliente super elogiou o resultado.",
+          "isExpansion": true,
+          "expansionProduct": "Automação de Posts & SEO Local"
         },
         {
           "id": "cust_shirlei_automacao",
@@ -4476,7 +4525,13 @@
           "value": 400,
           "type": "single",
           "status": "active",
-          "createdAt": "2026-11-30T05:37:02.999Z"
+          "createdAt": "2026-11-30T05:37:02.999Z",
+          "followUpDate": "2026-12-03",
+          "followUpStatus": "pending",
+          "followUpObjective": "Homologação da entrega da automação WordPress e proposta de manutenção mensal",
+          "followUpResult": "Valor de R$ 400 pago integralmente adiantado. Integração em fase de testes finais.",
+          "isExpansion": true,
+          "expansionProduct": "Automação de Posts & SEO Local"
         }
       ],
       "contracts": [

@@ -856,7 +856,7 @@
 
                 <!-- Filters Row -->
                 <div class="filters-row" style="display: flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
-                    <div class="form-group" style="margin: 0; min-width: 220px;">
+                    <div class="form-group" style="margin: 0; min-width: 200px;">
                         <span style="font-size: 10px; text-transform: uppercase; color: var(--color-primary); font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;">
                             <i data-lucide="shield-check" style="width: 12px; height: 12px;"></i> Origem do Funil
                         </span>
@@ -864,7 +864,19 @@
                             ⭐ Somente Leads Manuais (Exclusivo)
                         </div>
                     </div>
-                    <div class="form-group" style="margin: 0; width: 180px;">
+                    <div class="form-group" style="margin: 0;">
+                        <label style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; display: block;">Exibir no Funil</label>
+                        <div class="view-toggle-group" style="display: flex; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden;">
+                            <button type="button" class="btn btn-secondary btn-sm active pipeline-type-filter" data-type="all" style="border-radius: 0; border: none; font-size: 11px; padding: 5px 10px;">Todos</button>
+                            <button type="button" class="btn btn-secondary btn-sm pipeline-type-filter" data-type="expansion" style="border-radius: 0; border: none; font-size: 11px; padding: 5px 10px; color: #8b5cf6; display: flex; align-items: center; gap: 4px;">
+                                <i data-lucide="rocket" style="width: 12px; height: 12px;"></i> Expansão
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm pipeline-type-filter" data-type="followup" style="border-radius: 0; border: none; font-size: 11px; padding: 5px 10px; color: #d97706; display: flex; align-items: center; gap: 4px;">
+                                <i data-lucide="calendar" style="width: 12px; height: 12px;"></i> Follow-ups
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin: 0; width: 170px;">
                         <label for="kanbanFilterNiche" style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; display: block;">Filtrar por Nicho</label>
                         <select id="kanbanFilterNiche" class="form-control" style="font-size: 11px; padding: 6px 10px; height: 32px;">
                             <option value="all">Todos os Nichos</option>
@@ -877,7 +889,7 @@
                             <option value="Outro">Outro</option>
                         </select>
                     </div>
-                    <div class="form-group" style="margin: 0; width: 180px;">
+                    <div class="form-group" style="margin: 0; width: 170px;">
                         <label for="kanbanFilterPeriod" style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; display: block;">Filtrar por Período</label>
                         <select id="kanbanFilterPeriod" class="form-control" style="font-size: 11px; padding: 6px 10px; height: 32px;">
                             <option value="all">Todo o Período</option>
@@ -885,6 +897,11 @@
                             <option value="last_30">Últimos 30 dias</option>
                             <option value="last_90">Últimos 90 dias</option>
                         </select>
+                    </div>
+                    <div style="margin-left: auto; display: flex; align-items: center;">
+                        <button type="button" class="btn btn-primary btn-sm" id="btnOpenNewExpansionPipeline" style="font-size: 11px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; background: #8b5cf6; border-color: #8b5cf6;">
+                            <i data-lucide="rocket" style="width: 13px; height: 13px;"></i> + Cliente em Expansão
+                        </button>
                     </div>
                 </div>
 
@@ -1085,10 +1102,20 @@
                     </div>
                 </div>
 
-                <!-- Sub-tabs Active/Inactive -->
-                <div class="customers-tabs">
+                <!-- Sub-tabs Active/Inactive/Expansion/Followup -->
+                <div class="customers-tabs" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px;">
                     <button class="customers-tab-btn active" id="custTabActive" data-custtab="active">Ativos</button>
                     <button class="customers-tab-btn" id="custTabInactive" data-custtab="inactive">Inativos</button>
+                    <button class="customers-tab-btn" id="custTabExpansion" data-custtab="expansion" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <i data-lucide="rocket" style="width: 12px; height: 12px; color: #8b5cf6;"></i>
+                        <span>Em Expansão (Upsell)</span>
+                        <span id="custBadgeExpansionCount" style="font-size: 10px; font-weight: 700; background: rgba(139, 92, 246, 0.15); color: #8b5cf6; padding: 1px 6px; border-radius: 10px;">0</span>
+                    </button>
+                    <button class="customers-tab-btn" id="custTabFollowup" data-custtab="followup" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <i data-lucide="calendar" style="width: 12px; height: 12px; color: #f59e0b;"></i>
+                        <span>Follow-ups Agendados</span>
+                        <span id="custBadgeFollowupCount" style="font-size: 10px; font-weight: 700; background: rgba(245, 158, 11, 0.15); color: #d97706; padding: 1px 6px; border-radius: 10px;">0</span>
+                    </button>
                     <button class="customers-tab-btn" id="custTabAll" data-custtab="all">Todos</button>
                 </div>
 
@@ -1097,13 +1124,14 @@
                         <table class="data-table" id="customersTable">
                             <thead>
                                 <tr>
-                                    <th>Empresa</th>
+                                    <th>Empresa / Cliente</th>
                                     <th>Nicho</th>
-                                    <th>Serviços</th>
+                                    <th>Serviços Atuais</th>
                                     <th>MRR</th>
-                                    <th>Total</th>
+                                    <th>Total Faturado</th>
                                     <th>Status</th>
-                                    <th>Ações</th>
+                                    <th>Follow-up & Expansão</th>
+                                    <th style="text-align: right;">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="customersTableBody">
@@ -4788,6 +4816,160 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" id="btnCancelProjectFormModal">Cancelar</button>
                     <button type="submit" class="btn btn-primary" id="btnSubmitProjectForm">Salvar Projeto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR / AGENDAR FOLLOW-UP DE CLIENTE OU LEAD -->
+    <div class="modal" id="followUpModal">
+        <div class="modal-content" style="max-width: 520px; width: 100%;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); color: #d97706; display: flex; align-items: center; justify-content: center;">
+                        <i data-lucide="calendar-clock" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" id="followUpModalTitle" style="margin: 0; font-size: 15px;">Registrar Follow-up</h3>
+                        <p class="modal-subtitle" id="followUpModalSubtitle" style="margin: 0; font-size: 11px; color: var(--text-muted);">-</p>
+                    </div>
+                </div>
+                <button class="btn-close" id="btnCloseFollowUpModal">&times;</button>
+            </div>
+            <form id="followUpForm">
+                <input type="hidden" id="followUpTargetType" value="customer">
+                <input type="hidden" id="followUpTargetId">
+                <input type="hidden" id="followUpTargetKey">
+                
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="form-row" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="followUpDateInput" style="font-size: 11px; font-weight: 600;">Data do Follow-up *</label>
+                            <input type="date" id="followUpDateInput" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="followUpStatusInput" style="font-size: 11px; font-weight: 600;">Status do Contato *</label>
+                            <select id="followUpStatusInput" class="form-control">
+                                <option value="pending">⏳ Pendente (A Fazer)</option>
+                                <option value="completed">✅ Realizado com Sucesso</option>
+                                <option value="rescheduled">🔄 Reagendado</option>
+                                <option value="cancelled">❌ Sem Interesse no Momento</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="followUpObjectiveInput" style="font-size: 11px; font-weight: 600;">Objetivo Principal do Follow-up *</label>
+                        <input type="text" id="followUpObjectiveInput" class="form-control" placeholder="Ex: Apresentar proposta de Automação de Posts / Manutenção de Site" required>
+                        <div style="display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secondary btn-xs btn-quick-obj" data-obj="Oferecer Gestão de Tráfego Pago">🎯 Tráfego Pago</button>
+                            <button type="button" class="btn btn-secondary btn-xs btn-quick-obj" data-obj="Apresentar Manutenção & Hospedagem">🛡️ Manutenção & Host</button>
+                            <button type="button" class="btn btn-secondary btn-xs btn-quick-obj" data-obj="Oferecer Automação / Integrações">⚡ Automação</button>
+                            <button type="button" class="btn btn-secondary btn-xs btn-quick-obj" data-obj="Check-in de Satisfação e Novo Projeto">🤝 Check-in / Novo Projeto</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="followUpResultInput" style="font-size: 11px; font-weight: 600;">Resultado / Anotações da Conversa</label>
+                        <textarea id="followUpResultInput" class="form-control" rows="3" placeholder="Registre o que foi conversado, objeções, acordos de preço ou feedback do cliente..."></textarea>
+                    </div>
+
+                    <!-- Upsell / Expansion checkbox -->
+                    <div style="background: rgba(139, 92, 246, 0.06); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 6px; padding: 12px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; font-weight: 600; color: #8b5cf6;">
+                            <input type="checkbox" id="followUpSendToPipelineCheckbox" style="accent-color: #8b5cf6; width: 16px; height: 16px;">
+                            <span>🚀 Incluir / Manter no Funil de Vendas como Cliente em Expansão</span>
+                        </label>
+                        <div id="followUpPipelineOptions" class="hidden" style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="form-group" style="margin: 0;">
+                                <label for="followUpPipelineStage" style="font-size: 10px; font-weight: 600;">Etapa no Funil</label>
+                                <select id="followUpPipelineStage" class="form-control" style="font-size: 11px;">
+                                    <option value="interested">3. Interessados</option>
+                                    <option value="proposal">4. Proposta Enviada</option>
+                                    <option value="negotiating" selected>4. Em Negociação</option>
+                                    <option value="won">5. Fechados (Won)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin: 0;">
+                                <label for="followUpExpansionVal" style="font-size: 10px; font-weight: 600;">Valor Estimado da Expansão (R$)</label>
+                                <input type="number" id="followUpExpansionVal" class="form-control" style="font-size: 11px;" placeholder="Ex: 400" min="0" step="50">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" id="btnCancelFollowUpModal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 6px;">
+                        <i data-lucide="check" style="width: 14px; height: 14px;"></i> Salvar Follow-up
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: INSERIR CLIENTE NO FUNIL DE EXPANSÃO / UPSELL -->
+    <div class="modal" id="expansionPipelineModal">
+        <div class="modal-content" style="max-width: 520px; width: 100%;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(139, 92, 246, 0.15); color: #8b5cf6; display: flex; align-items: center; justify-content: center;">
+                        <i data-lucide="rocket" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" style="margin: 0; font-size: 15px;">Inserir Cliente no Funil de Vendas</h3>
+                        <p class="modal-subtitle" style="margin: 0; font-size: 11px; color: var(--text-muted);">Crie uma oportunidade de expansão (upsell) para cliente existente</p>
+                    </div>
+                </div>
+                <button class="btn-close" id="btnCloseExpansionModal">&times;</button>
+            </div>
+            <form id="expansionPipelineForm">
+                <input type="hidden" id="expansionClientKey">
+                
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="form-group">
+                        <label for="expansionClientSelect" style="font-size: 11px; font-weight: 600;">Cliente Existente (Base) *</label>
+                        <select id="expansionClientSelect" class="form-control" required>
+                            <!-- Populated dynamically with active/existing clients -->
+                        </select>
+                    </div>
+
+                    <div class="form-row" style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="expansionProductSelect" style="font-size: 11px; font-weight: 600;">Serviço de Expansão (Oportunidade) *</label>
+                            <input type="text" id="expansionProductSelect" class="form-control" placeholder="Ex: Automação WordPress / Gestão de Tráfego" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expansionValueInput" style="font-size: 11px; font-weight: 600;">Valor Estimado (R$) *</label>
+                            <input type="number" id="expansionValueInput" class="form-control" placeholder="400" min="0" step="50" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="expansionStageSelect" style="font-size: 11px; font-weight: 600;">Etapa Inicial no Funil *</label>
+                            <select id="expansionStageSelect" class="form-control">
+                                <option value="interested" selected>3. Interessados</option>
+                                <option value="proposal">4. Proposta Enviada</option>
+                                <option value="negotiating">4. Em Negociação</option>
+                                <option value="won">5. Fechados (Won)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expansionFollowUpDate" style="font-size: 11px; font-weight: 600;">Data do Próximo Follow-up</label>
+                            <input type="date" id="expansionFollowUpDate" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expansionNotesInput" style="font-size: 11px; font-weight: 600;">Objetivo / Anotações do Contato</label>
+                        <textarea id="expansionNotesInput" class="form-control" rows="2" placeholder="Ex: Cliente tem interesse em automatizar criação de posts e quer proposta para o próximo mês..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" id="btnCancelExpansionModal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 6px; background: #8b5cf6; border-color: #8b5cf6;">
+                        <i data-lucide="rocket" style="width: 14px; height: 14px;"></i> Inserir no Funil de Vendas
+                    </button>
                 </div>
             </form>
         </div>
