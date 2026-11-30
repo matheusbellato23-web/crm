@@ -5642,8 +5642,23 @@ function renderKanban() {
     const searchVal = document.getElementById("globalSearch").value.toLowerCase();
     
     // Read pipeline filters
+    const filterSource = document.getElementById("kanbanFilterSource") ? document.getElementById("kanbanFilterSource").value : (state.kanbanFilterSource || "manual");
     const filterNiche = document.getElementById("kanbanFilterNiche") ? document.getElementById("kanbanFilterNiche").value : "all";
     const filterPeriod = document.getElementById("kanbanFilterPeriod") ? document.getElementById("kanbanFilterPeriod").value : "all";
+
+    const isManualLead = (c) => {
+        if (!c) return false;
+        if (c.isManual === true) return true;
+        if (c.isManual === false) return false;
+        if (c.id && (c.id.startsWith('c_agente_') || c.id === 'c_lead_1' || c.id === 'c_lead_2' || c.id === 'c_lead_3' || c.id === 'c_formula_k')) {
+            return false;
+        }
+        const src = (c.source || '').toLowerCase();
+        if (src.includes('agente') || src.includes('prospecção ativa') || src.includes('prospeccao')) {
+            return false;
+        }
+        return true;
+    };
 
     // Helper for period filtering
     const filterByPeriod = (dateStr, periodKey) => {
@@ -5662,8 +5677,15 @@ function renderKanban() {
         return true;
     };
 
-    // Filter contacts based on niche, period and search
+    // Filter contacts based on source, niche, period and search
     let filteredContacts = env.contacts.filter(c => {
+        // Source filter: isolates manual contacts from agent contacts in pipeline
+        if (filterSource === "manual") {
+            if (!isManualLead(c)) return false;
+        } else if (filterSource === "agente") {
+            if (isManualLead(c)) return false;
+        }
+
         // Search filter
         if (searchVal) {
             const rawDigits = searchVal.replace(/\D/g, '');
@@ -8650,7 +8672,7 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
     const value = parseFloat(document.getElementById("contactValue").value) || 0;
     const status = document.getElementById("contactStatus").value;
     const niche = document.getElementById("contactNiche").value;
-    const sourceRaw = document.getElementById("contactSource")?.value || 'Agente Comercial';
+    const sourceRaw = document.getElementById("contactSource")?.value || 'Comercial WEBCO';
     const referredBy = document.getElementById("contactReferredBy")?.value?.trim() || '';
     const affiliateId = document.getElementById("contactAffiliate")?.value || '';
     const source = (sourceRaw === 'Indicação' && referredBy) ? `Indicação (${referredBy})` : sourceRaw;
@@ -8670,6 +8692,9 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
             contact.niche = niche;
             contact.source = source;
             contact.referredBy = referredBy;
+            if (contact.isManual === undefined) {
+                contact.isManual = !contact.id.startsWith('c_agente_');
+            }
             if (affiliateId) contact.affiliateId = affiliateId;
             else delete contact.affiliateId;
             
@@ -8694,6 +8719,7 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
     } else {
         const newContact = {
             id: "c_" + Date.now(),
+            isManual: true,
             name,
             company,
             email,
@@ -10647,6 +10673,8 @@ window.addEventListener("DOMContentLoaded", () => {
     };
 
     // Pipeline Funnel Filter Binds
+    const kfs = document.getElementById("kanbanFilterSource");
+    if (kfs) kfs.onchange = renderKanban;
     const kfn = document.getElementById("kanbanFilterNiche");
     if (kfn) kfn.onchange = renderKanban;
     const kfp = document.getElementById("kanbanFilterPeriod");

@@ -13,7 +13,8 @@
           "value": 0,
           "notes": "Cliente parceira comercial. Fechou site próprio (R$ 400), indicou o site do César (R$ 400 - 50/50), indicou a Estrevo (R$ 400 - 50/50 + R$ 50 adicional).",
           "source": "Comercial WEBCO",
-          "createdAt": "2026-05-10T10:00:00.000Z"
+          "createdAt": "2026-05-10T10:00:00.000Z",
+          "isManual": true
         },
         {
           "id": "c_cesar",
@@ -26,7 +27,8 @@
           "value": 0,
           "notes": "Site do César indicado pela Story Lens. R$ 400 (R$ 200 pago + R$ 200 pendente este mês).",
           "source": "Indicação Story Lens",
-          "createdAt": "2026-07-01T10:00:00.000Z"
+          "createdAt": "2026-07-01T10:00:00.000Z",
+          "isManual": true
         },
         {
           "id": "c_estrevo",
@@ -39,7 +41,8 @@
           "value": 0,
           "notes": "Site da Estrevo indicado pela Story Lens. R$ 400 (R$ 200 pago + R$ 200 pendente) + R$ 50 serviço adicional pago.",
           "source": "Indicação Story Lens",
-          "createdAt": "2026-07-15T10:00:00.000Z"
+          "createdAt": "2026-07-15T10:00:00.000Z",
+          "isManual": true
         },
         {
           "id": "c_parana_ecoturismo",
@@ -52,7 +55,8 @@
           "value": 0,
           "notes": "Localizado em Morretes. R$ 400 site inicial + R$ 500 manutenção + R$ 240 manutenção anual (R$ 20/mês).",
           "source": "Comercial WEBCO",
-          "createdAt": "2026-04-13T12:00:00.000Z"
+          "createdAt": "2026-04-13T12:00:00.000Z",
+          "isManual": true
         },
         {
           "id": "c_cromagraph",
@@ -65,7 +69,8 @@
           "value": 0,
           "notes": "Site de R$ 400 100% pago e concluído. Interesse futuro em Google Ads.",
           "source": "Comercial WEBCO",
-          "createdAt": "2026-06-01T10:00:00.000Z"
+          "createdAt": "2026-06-01T10:00:00.000Z",
+          "isManual": true
         },
         {
           "id": "c_ariana",
@@ -78,7 +83,8 @@
           "value": 0,
           "notes": "Site Institucional R$ 400 (R$ 200 entrada paga + R$ 200 na entrega pendente). Interesse futuro em Google Ads.",
           "source": "Comercial WEBCO",
-          "createdAt": "2026-08-06T12:00:00.000Z"
+          "createdAt": "2026-08-06T12:00:00.000Z",
+          "isManual": true
         },
         {
           "id": "c_lead_1",
@@ -91,7 +97,8 @@
           "value": 0,
           "notes": "Pediu para entrar em contato após o dia 15 sobre proposta de site.",
           "source": "Agente Comercial",
-          "createdAt": "2026-08-01T10:00:00.000Z"
+          "createdAt": "2026-08-01T10:00:00.000Z",
+          "isManual": false
         },
         {
           "id": "c_lead_2",
@@ -104,7 +111,8 @@
           "value": 0,
           "notes": "Proposta repassada para diretoria interna analisar.",
           "source": "Agente Comercial",
-          "createdAt": "2026-08-03T10:00:00.000Z"
+          "createdAt": "2026-08-03T10:00:00.000Z",
+          "isManual": false
         },
         {
           "id": "c_formula_k",
@@ -125,7 +133,8 @@
               "description": "Lead qualificado via WhatsApp. Demonstrou forte interesse e alinhou fechamento do site por R$ 400.",
               "timestamp": "2026-08-18T20:00:00.000Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_lead_3",
@@ -138,7 +147,8 @@
           "value": 0,
           "notes": "Optou por manter sistema antigo no momento.",
           "source": "Agente Comercial",
-          "createdAt": "2026-07-20T10:00:00.000Z"
+          "createdAt": "2026-07-20T10:00:00.000Z",
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223571_dnk",
@@ -159,7 +169,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.576Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223576_f8e",
@@ -180,7 +191,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.576Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223576_knx",
@@ -213,7 +225,8 @@
               "description": "Valor estimado atualizado manualmente de R$ 400,00 para R$ 0,00.",
               "timestamp": "2026-11-03T14:39:12.504Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223576_293",
@@ -234,7 +247,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.576Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223576_il8",
@@ -255,7 +269,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.576Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223576_m5l",
@@ -276,7 +291,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_zvu",
@@ -297,7 +313,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_onj",
@@ -318,7 +335,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_y68",
@@ -339,7 +357,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_52f",
@@ -360,7 +379,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_n5q",
@@ -381,7 +401,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_6ji",
@@ -402,7 +423,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_xzd",
@@ -423,7 +445,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_4kk",
@@ -444,7 +467,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.577Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223577_60b",
@@ -471,7 +495,8 @@
               "description": "🤖 Sincronização Agente Comercial: Lead atualizado via WhatsApp (Interessado).",
               "timestamp": "2026-11-03T16:55:44.908Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_txa",
@@ -492,7 +517,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_in7",
@@ -513,7 +539,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_2d7",
@@ -534,7 +561,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_xyv",
@@ -555,7 +583,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_bes",
@@ -576,7 +605,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_6r7",
@@ -597,7 +627,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_zbl",
@@ -618,7 +649,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_xi2",
@@ -639,7 +671,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_t86",
@@ -660,7 +693,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223578_a16",
@@ -681,7 +715,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223579_xkj",
@@ -702,7 +737,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.579Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223579_sr3",
@@ -723,7 +759,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.579Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223579_ykh",
@@ -744,7 +781,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.579Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223579_f9c",
@@ -765,7 +803,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.579Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223579_f7g",
@@ -786,7 +825,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.579Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223580_gqt",
@@ -807,7 +847,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.580Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_aod",
@@ -828,7 +869,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_cmk",
@@ -849,7 +891,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_3bx",
@@ -870,7 +913,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_yyv",
@@ -891,7 +935,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_s3k",
@@ -912,7 +957,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_7wy",
@@ -933,7 +979,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_5k9",
@@ -954,7 +1001,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_i75",
@@ -975,7 +1023,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_r8y",
@@ -996,7 +1045,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_a7t",
@@ -1017,7 +1067,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_069",
@@ -1038,7 +1089,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_k4s",
@@ -1059,7 +1111,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_tei",
@@ -1080,7 +1133,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_bo6",
@@ -1101,7 +1155,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_liv",
@@ -1122,7 +1177,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_e6l",
@@ -1143,7 +1199,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_jn7",
@@ -1164,7 +1221,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_hyy",
@@ -1185,7 +1243,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_308",
@@ -1206,7 +1265,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223581_7vh",
@@ -1227,7 +1287,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_xe7",
@@ -1248,7 +1309,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_q4d",
@@ -1269,7 +1331,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_1r6",
@@ -1290,7 +1353,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_7t7",
@@ -1311,7 +1375,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_028",
@@ -1332,7 +1397,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_281",
@@ -1353,7 +1419,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_86v",
@@ -1374,7 +1441,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_8v1",
@@ -1395,7 +1463,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_agd",
@@ -1416,7 +1485,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_9jr",
@@ -1437,7 +1507,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_nk2",
@@ -1458,7 +1529,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_fi5",
@@ -1479,7 +1551,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_j93",
@@ -1500,7 +1573,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_3iq",
@@ -1521,7 +1595,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_g0t",
@@ -1542,7 +1617,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_n47",
@@ -1569,7 +1645,8 @@
               "description": "🤖 Sincronização Agente Comercial: Lead atualizado via WhatsApp (Interessado).",
               "timestamp": "2026-11-03T16:55:44.910Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223582_fl9",
@@ -1590,7 +1667,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.582Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223583_5qt",
@@ -1611,7 +1689,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.583Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223583_2q1",
@@ -1632,7 +1711,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.583Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223583_22r",
@@ -1653,7 +1733,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.583Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223583_kty",
@@ -1674,7 +1755,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_hb5",
@@ -1695,7 +1777,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_mgv",
@@ -1716,7 +1799,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_1ok",
@@ -1737,7 +1821,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_50k",
@@ -1758,7 +1843,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_nqs",
@@ -1779,7 +1865,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_rvm",
@@ -1800,7 +1887,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_mm4",
@@ -1821,7 +1909,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_v71",
@@ -1842,7 +1931,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_p7q",
@@ -1863,7 +1953,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_eho",
@@ -1884,7 +1975,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_gap",
@@ -1905,7 +1997,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_yhi",
@@ -1926,7 +2019,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_qtk",
@@ -1947,7 +2041,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_7hj",
@@ -1968,7 +2063,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_fie",
@@ -1989,7 +2085,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_wja",
@@ -2010,7 +2107,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_4ta",
@@ -2031,7 +2129,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_x62",
@@ -2052,7 +2151,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_uuv",
@@ -2073,7 +2173,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223584_ad5",
@@ -2094,7 +2195,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_iaj",
@@ -2115,7 +2217,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_672",
@@ -2136,7 +2239,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_a3r",
@@ -2157,7 +2261,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_06u",
@@ -2178,7 +2283,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_12a",
@@ -2199,7 +2305,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_6b3",
@@ -2220,7 +2327,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_8mw",
@@ -2241,7 +2349,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_vm0",
@@ -2262,7 +2371,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_z0k",
@@ -2283,7 +2393,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_yhx",
@@ -2304,7 +2415,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_lkb",
@@ -2325,7 +2437,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_pui",
@@ -2346,7 +2459,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223585_qwi",
@@ -2367,7 +2481,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_fpc",
@@ -2388,7 +2503,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_hjc",
@@ -2409,7 +2525,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_n98",
@@ -2430,7 +2547,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_y8q",
@@ -2451,7 +2569,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_pq5",
@@ -2472,7 +2591,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_92e",
@@ -2493,7 +2613,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_yir",
@@ -2514,7 +2635,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_0ry",
@@ -2535,7 +2657,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_akv",
@@ -2556,7 +2679,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_x0u",
@@ -2577,7 +2701,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_vpr",
@@ -2598,7 +2723,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223586_5hr",
@@ -2619,7 +2745,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.586Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_vil",
@@ -2640,7 +2767,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_0lh",
@@ -2661,7 +2789,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_8qz",
@@ -2682,7 +2811,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_cn6",
@@ -2703,7 +2833,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_0rb",
@@ -2724,7 +2855,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_kzy",
@@ -2745,7 +2877,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_wmn",
@@ -2766,7 +2899,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_pzi",
@@ -2787,7 +2921,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_rrg",
@@ -2808,7 +2943,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_gb1",
@@ -2829,7 +2965,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_k6t",
@@ -2850,7 +2987,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223587_9w3",
@@ -2871,7 +3009,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_ecq",
@@ -2892,7 +3031,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_8sd",
@@ -2913,7 +3053,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_fra",
@@ -2934,7 +3075,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_bf2",
@@ -2955,7 +3097,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_o94",
@@ -2976,7 +3119,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_ex1",
@@ -2997,7 +3141,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_akm",
@@ -3018,7 +3163,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223588_5ag",
@@ -3039,7 +3185,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.588Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223589_dp4",
@@ -3060,7 +3207,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.589Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223589_8yu",
@@ -3081,7 +3229,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.589Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223589_74g",
@@ -3102,7 +3251,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.589Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223589_7vv",
@@ -3123,7 +3273,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.589Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223589_elj",
@@ -3144,7 +3295,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.589Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_jub",
@@ -3165,7 +3317,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_7od",
@@ -3186,7 +3339,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_nxb",
@@ -3207,7 +3361,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_nye",
@@ -3228,7 +3383,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_ecv",
@@ -3249,7 +3405,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_qyj",
@@ -3270,7 +3427,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_v2o",
@@ -3291,7 +3449,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_mp0",
@@ -3312,7 +3471,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_wuu",
@@ -3333,7 +3493,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_kuq",
@@ -3354,7 +3515,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Aguardando resposta). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_bgy",
@@ -3375,7 +3537,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_ff1",
@@ -3402,7 +3565,8 @@
               "description": "🤖 Sincronização Agente Comercial: Lead atualizado via WhatsApp (Interessado).",
               "timestamp": "2026-11-03T16:55:44.913Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223590_7g5",
@@ -3423,7 +3587,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_tm6",
@@ -3444,7 +3609,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_lz0",
@@ -3465,7 +3631,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_ccz",
@@ -3486,7 +3653,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_op9",
@@ -3507,7 +3675,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_a8v",
@@ -3528,7 +3697,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_74y",
@@ -3549,7 +3719,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_apm",
@@ -3570,7 +3741,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223591_jmg",
@@ -3591,7 +3763,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.591Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_7ew",
@@ -3612,7 +3785,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_ktk",
@@ -3633,7 +3807,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_hot",
@@ -3654,7 +3829,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_onz",
@@ -3675,7 +3851,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_lb6",
@@ -3696,7 +3873,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_33h",
@@ -3717,7 +3895,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_v4d",
@@ -3738,7 +3917,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_692",
@@ -3759,7 +3939,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_lbi",
@@ -3780,7 +3961,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_cnk",
@@ -3801,7 +3983,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_owh",
@@ -3822,7 +4005,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_sy9",
@@ -3843,7 +4027,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (FALHOU). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.592Z"
             }
-          ]
+          ],
+          "isManual": false
         },
         {
           "id": "c_agente_1793048223592_lo9",
@@ -3864,7 +4049,8 @@
               "description": "🤖 Lead importado do Agente Comercial AI (Novo). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.593Z"
             }
-          ]
+          ],
+          "isManual": false
         }
       ],
       "documents": [

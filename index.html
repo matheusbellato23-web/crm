@@ -855,8 +855,18 @@
                 </div>
 
                 <!-- Filters Row -->
-                <div class="filters-row" style="display: flex; gap: 16px; margin-bottom: 20px; align-items: center;">
-                    <div class="form-group" style="margin: 0; width: 200px;">
+                <div class="filters-row" style="display: flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0; min-width: 230px;">
+                        <label for="kanbanFilterSource" style="font-size: 10px; text-transform: uppercase; color: var(--color-primary); font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;">
+                            <i data-lucide="filter" style="width: 12px; height: 12px;"></i> Origem dos Leads
+                        </label>
+                        <select id="kanbanFilterSource" class="form-control" style="font-size: 11px; padding: 6px 10px; height: 32px; border-color: var(--color-primary); font-weight: 600; background: var(--bg-card);">
+                            <option value="manual" selected>⭐ Apenas Manuais / Webco (Padrão)</option>
+                            <option value="all">🌐 Todos os Leads (Manual + Agente IA)</option>
+                            <option value="agente">🤖 Apenas Agente Comercial IA</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin: 0; width: 180px;">
                         <label for="kanbanFilterNiche" style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; display: block;">Filtrar por Nicho</label>
                         <select id="kanbanFilterNiche" class="form-control" style="font-size: 11px; padding: 6px 10px; height: 32px;">
                             <option value="all">Todos os Nichos</option>
@@ -869,7 +879,7 @@
                             <option value="Outro">Outro</option>
                         </select>
                     </div>
-                    <div class="form-group" style="margin: 0; width: 200px;">
+                    <div class="form-group" style="margin: 0; width: 180px;">
                         <label for="kanbanFilterPeriod" style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; display: block;">Filtrar por Período</label>
                         <select id="kanbanFilterPeriod" class="form-control" style="font-size: 11px; padding: 6px 10px; height: 32px;">
                             <option value="all">Todo o Período</option>
@@ -2884,12 +2894,12 @@
                         <div class="form-group">
                             <label for="contactSource">Origem do Lead *</label>
                             <select id="contactSource" class="form-control" required>
-                                <option value="Agente Comercial">🤖 Prospecção Ativa (Agente / Maps)</option>
+                                <option value="Comercial WEBCO" selected>💼 Comercial Web Co (Manual / Direto)</option>
                                 <option value="Indicação">🤝 Indicação de Cliente / Parceiro</option>
-                                <option value="Comercial WEBCO">💼 Comercial Web Co (Direto)</option>
                                 <option value="WhatsApp Direto">💬 WhatsApp Direto (Inbound)</option>
                                 <option value="Google Ads / Site">🔎 Google Ads / Site</option>
                                 <option value="Instagram / Social">📱 Instagram / Social</option>
+                                <option value="Agente Comercial">🤖 Prospecção Ativa (Agente / Maps)</option>
                                 <option value="Outro">Outro</option>
                             </select>
                         </div>
