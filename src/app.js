@@ -4553,6 +4553,9 @@ async function init() {
         const currentData = getEnv();
         if (currentData && currentData.contacts) {
             currentData.contacts = currentData.contacts.filter(c => c.name !== 'Lead Agente' && c.company !== 'Lead Agente');
+            currentData.contacts.forEach(c => {
+                c.isManual = isManualLead(c);
+            });
         }
         document.getElementById("loginOverlay").classList.add("hidden");
         document.getElementById("appContainer").classList.remove("hidden");
@@ -4589,6 +4592,27 @@ let cashFlowChart = null;
 let revenueByNicheChart = null;
 
 // Helpers & Formatting
+
+// Strict Manual Lead Identifier (ensures pipeline funnel shows exclusively manual leads)
+const isManualLead = (c) => {
+    if (!c) return false;
+    const knownManualIds = ['c_storylens', 'c_cesar', 'c_estrevo', 'c_parana_ecoturismo', 'c_cromagraph', 'c_ariana', 'c_marta_lavras', 'c_shirlei_wordpress'];
+    if (knownManualIds.includes(c.id)) {
+        return true;
+    }
+    if (c.id && (c.id.startsWith('c_agente_') || c.id === 'c_lead_1' || c.id === 'c_lead_2' || c.id === 'c_lead_3' || c.id === 'c_formula_k')) {
+        return false;
+    }
+    const src = (c.source || '').toLowerCase();
+    if (src.includes('agente') || src.includes('prospecção') || src.includes('prospeccao') || src.includes('maps') || src.includes('atendente') || src.includes('whatsapp / agente')) {
+        return false;
+    }
+    if (c.isManual === true) return true;
+    if (c.isManual === false) return false;
+    if (c.id && /^c_\d+/.test(c.id)) return true;
+    return false;
+};
+window.isManualLead = isManualLead;
 
 // Lead Value Sanitizer (Prevents absurd numbers > R$ 1M or phone numbers in value field)
 const sanitizeLeadValue = (val) => {
@@ -5642,23 +5666,8 @@ function renderKanban() {
     const searchVal = document.getElementById("globalSearch").value.toLowerCase();
     
     // Read pipeline filters
-    const filterSource = document.getElementById("kanbanFilterSource") ? document.getElementById("kanbanFilterSource").value : (state.kanbanFilterSource || "manual");
     const filterNiche = document.getElementById("kanbanFilterNiche") ? document.getElementById("kanbanFilterNiche").value : "all";
     const filterPeriod = document.getElementById("kanbanFilterPeriod") ? document.getElementById("kanbanFilterPeriod").value : "all";
-
-    const isManualLead = (c) => {
-        if (!c) return false;
-        if (c.isManual === true) return true;
-        if (c.isManual === false) return false;
-        if (c.id && (c.id.startsWith('c_agente_') || c.id === 'c_lead_1' || c.id === 'c_lead_2' || c.id === 'c_lead_3' || c.id === 'c_formula_k')) {
-            return false;
-        }
-        const src = (c.source || '').toLowerCase();
-        if (src.includes('agente') || src.includes('prospecção ativa') || src.includes('prospeccao')) {
-            return false;
-        }
-        return true;
-    };
 
     // Helper for period filtering
     const filterByPeriod = (dateStr, periodKey) => {
@@ -5677,14 +5686,10 @@ function renderKanban() {
         return true;
     };
 
-    // Filter contacts based on source, niche, period and search
+    // Filter contacts based on niche, period and search - EXCLUSIVELY MANUAL LEADS IN ALL FUNNEL STAGES
     let filteredContacts = env.contacts.filter(c => {
-        // Source filter: isolates manual contacts from agent contacts in pipeline
-        if (filterSource === "manual") {
-            if (!isManualLead(c)) return false;
-        } else if (filterSource === "agente") {
-            if (isManualLead(c)) return false;
-        }
+        // Regra estrita solicitada: quaisquer itens do funil/pipeline exibem SOMENTE leads manuais
+        if (!isManualLead(c)) return false;
 
         // Search filter
         if (searchVal) {

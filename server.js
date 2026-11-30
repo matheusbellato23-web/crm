@@ -300,6 +300,7 @@ function syncAtendenteLeadsCore(db, extraLeads = []) {
             const resolvedSource = resolveOriginSource(lead, '');
             const newContact = {
                 id: 'c_agente_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+                isManual: false,
                 name: name,
                 company: company,
                 email: rawEmail,
@@ -493,6 +494,7 @@ app.post(['/api/webhook/agente-comercial', '/api/agente-webhook', '/api/webhook-
             } else {
                 const newContact = {
                     id: 'c_agente_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+                    isManual: false,
                     name: name,
                     company: company || name,
                     email: email,
