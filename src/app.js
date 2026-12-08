@@ -5417,6 +5417,48 @@ function renderCharts() {
         }
     });
 
+    // Pipeline Stage Distribution Doughnut Chart
+    const pipeCanvas = document.getElementById('pipelineDistributionChart');
+    if (pipeCanvas) {
+        const ctxPipe = pipeCanvas.getContext('2d');
+        const manualPool = (env.contacts || []).filter(c => typeof isManualLead === 'function' ? isManualLead(c) : true);
+        const stageCounts = [
+            manualPool.filter(c => c.status === 'lead' || c.status === 'contacted').length,
+            manualPool.filter(c => c.status === 'interested').length,
+            manualPool.filter(c => c.status === 'proposal' || c.status === 'negotiating').length,
+            manualPool.filter(c => c.status === 'won').length
+        ];
+        const hasPipeData = stageCounts.some(v => v > 0);
+        pipelineChart = new Chart(ctxPipe, {
+            type: 'doughnut',
+            data: {
+                labels: ['Topo (Novos)', 'Interessados', 'Negociação', 'Ganhos (Won)'],
+                datasets: [{
+                    data: hasPipeData ? stageCounts : [1, 0, 0, 0],
+                    backgroundColor: ['#2563eb', '#d97706', '#f97316', '#059669'],
+                    borderColor: isDark ? '#1a2035' : '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: chartLabelColor,
+                            boxWidth: 10,
+                            padding: 10,
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     if (typeof renderOriginLearningWidget === 'function') {
         renderOriginLearningWidget();
     }
@@ -6573,6 +6615,7 @@ function renderKanban() {
             updateContactStatus(id, newStatus);
         });
     });
+    safeCreateIcons();
 }
 
 function updateContactStatus(id, newStatus) {
@@ -16495,6 +16538,8 @@ setInterval(() => {
         if (!pop || !targetEl) return;
         const text = targetEl.getAttribute('data-tip');
         if (!text) return;
+        const parentWrap = targetEl.closest('.dropdown-menu-wrap');
+        if (parentWrap && parentWrap.classList.contains('open')) return;
 
         activeTipEl = targetEl;
         pop.textContent = text;
@@ -16530,6 +16575,7 @@ setInterval(() => {
         }
     });
 
+    document.addEventListener('mousedown', hideTooltip, true);
     document.addEventListener('scroll', hideTooltip, true);
     window.addEventListener('resize', hideTooltip);
 
@@ -16560,6 +16606,7 @@ setInterval(() => {
         const trigger = e.target.closest('#btnHeaderQuickAction, [data-dropdown-trigger]');
         if (trigger) {
             e.stopPropagation();
+            hideTooltip();
             const wrap = trigger.closest('.dropdown-menu-wrap');
             if (wrap) {
                 const willOpen = !wrap.classList.contains('open');
@@ -16618,11 +16665,12 @@ setInterval(() => {
             }
         });
 
-        // Trigger Chart.js resize when finance tab becomes visible
+        // Re-render & resize Chart.js canvases cleanly when finance tab becomes visible
         if (key === 'finance' || key === 'all') {
-            setTimeout(() => {
+            requestAnimationFrame(() => {
+                if (typeof renderDashboard === 'function') renderDashboard();
                 window.dispatchEvent(new Event('resize'));
-            }, 60);
+            });
         }
     }
     window.applyDashboardTab = applyDashboardTab;
