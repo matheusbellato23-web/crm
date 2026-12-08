@@ -6305,15 +6305,15 @@ function renderKanban() {
                     return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)})`;
                 }).join('');
                 const isExp = c.isExpansion === true;
-                card.style = `background:var(--bg-app); border:1px solid ${isExp ? '#8b5cf6' : 'var(--border-color)'}; border-left:4px solid ${isExp ? '#8b5cf6' : 'var(--border-color)'}; border-radius:var(--radius-sm); padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; transition: all 0.2s;`;
+                card.className = 'funnel-lead-row-card' + (isExp ? ' is-expansion' : '');
                 
                 const hasValue = c.value && Number(c.value) > 0;
                 const cleanPhone = (c.phone || '').replace(/\D/g, '');
 
                 const regInfo = getRegionInfoFromPhone(c.phone);
                 const regionBadgeHtml = regInfo.ddd ? `
-                    <span class="badge-region" style="font-size:9px; font-weight:700; color:${regInfo.color}; background:${regInfo.bg}; border:1px solid ${regInfo.color}44; border-radius:3px; padding:1px 5px; display:inline-flex; align-items:center; gap:2px; white-space:nowrap;" title="${regInfo.label}">
-                        <i data-lucide="map-pin" style="width:8px;height:8px;"></i> ${regInfo.state} (${regInfo.ddd})
+                    <span class="badge-region" style="font-size:10px; font-weight:700; color:${regInfo.color}; background:${regInfo.bg}; border:1px solid ${regInfo.color}44; border-radius:4px; padding:1px 6px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;" data-tip="${regInfo.label}">
+                        <i data-lucide="map-pin" style="width:9px;height:9px;"></i> ${regInfo.state} (${regInfo.ddd})
                     </span>
                 ` : '';
 
@@ -6325,46 +6325,38 @@ function renderKanban() {
                     const isOverdue = c.followUpDate < todayStr && c.followUpStatus !== 'completed';
                     const isDone = c.followUpStatus === 'completed';
                     let fClass = isDone ? 'done' : isOverdue ? 'overdue' : isToday ? 'today' : 'pending';
-                    let fLabel = isDone ? `✅ Feito (${formatDateBr(c.followUpDate)})` : isOverdue ? `⚠️ Atrasado (${formatDateBr(c.followUpDate)})` : isToday ? `🔔 HOJE` : `📅 Follow-up: ${formatDateBr(c.followUpDate)}`;
+                    let fLabel = isDone ? `Feito (${formatDateBr(c.followUpDate)})` : isOverdue ? `Atrasado (${formatDateBr(c.followUpDate)})` : isToday ? `Follow-up HOJE` : `Follow-up: ${formatDateBr(c.followUpDate)}`;
                     followUpHtml = `
-                        <div class="badge-followup ${fClass}" style="font-size:9px; padding:1px 5px;" title="Objetivo: ${c.followUpObjective || 'Follow-up'}">
-                            <i data-lucide="${isDone ? 'check-circle' : isOverdue ? 'alert-triangle' : 'calendar'}" style="width:9px;height:9px;"></i>
+                        <div class="badge-followup ${fClass}" style="font-size:10px; padding:2px 7px;" data-tip="Objetivo do follow-up: ${(c.followUpObjective || 'Retorno comercial').replace(/"/g, '&quot;')}">
+                            <i data-lucide="${isDone ? 'check-circle' : isOverdue ? 'alert-triangle' : 'calendar'}" style="width:10px;height:10px;"></i>
                             <span>${fLabel}</span>
                         </div>
                     `;
                 }
 
                 card.innerHTML = `
-                    <div style="min-width:0; flex:1; cursor:pointer;" class="funnel-lead-info-click" title="Clique para ver ficha completa">
-                        ${isExp ? `<div style="display:inline-flex; align-items:center; gap:3px; margin-bottom:2px;"><span class="badge-expansion-upsell" style="font-size:8px; padding:1px 5px;"><i data-lucide="rocket" style="width:9px;height:9px;"></i> CLIENTE EM EXPANSÃO</span></div>` : ''}
-                        <strong style="color:var(--text-primary); font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</strong>
-                        <div style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                            ${isExp && c.expansionBaseClient ? `<span style="color:#7c3aed; font-weight:600;">Já é Cliente: ${c.expansionBaseClient}</span> • ` : ''}
-                            ${c.company || "Sem Empresa"} • ${c.niche || "Geral"}
-                        </div>
-                        <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:3px;">
-                            ${regionBadgeHtml}
-                            <div style="display:inline-flex; align-items:center;" onclick="event.stopPropagation();">
-                                <select class="funnel-quick-product-sel" data-id="${c.id}" style="font-size:9.5px; font-weight:600; padding:2px 6px; border-radius:4px; border:1px solid ${c.productName ? 'rgba(79,70,229,0.35)' : 'var(--border-color)'}; background:${c.productName ? 'rgba(79,70,229,0.08)' : 'var(--bg-card)'}; color:${c.productName ? 'var(--color-primary)' : 'var(--text-muted)'}; cursor:pointer; outline:none; max-width:210px; text-overflow:ellipsis;" title="Clique para indicar ou alterar o produto de interesse deste lead">
-                                    <option value="" ${!c.productName ? 'selected' : ''}>➕ Indicar Produto de Interesse...</option>
-                                    ${productOptionsHtml}
-                                    <option value="__custom__">✏️ Outro Serviço / Personalizado...</option>
-                                </select>
+                    <div class="funnel-lead-top">
+                        <div style="min-width:0; flex:1; cursor:pointer;" class="funnel-lead-info-click" data-tip="Clique para abrir a ficha completa e histórico deste lead">
+                            ${isExp ? `<div style="display:inline-flex; align-items:center; gap:4px; margin-bottom:4px;"><span class="badge-expansion-upsell" style="font-size:9.5px; padding:2px 7px;"><i data-lucide="rocket" style="width:10px;height:10px;"></i> CLIENTE EM EXPANSÃO</span></div>` : ''}
+                            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                                <strong style="color:var(--text-primary); font-size:13.5px; font-weight:700;">${c.name}</strong>
+                                ${regionBadgeHtml}
                             </div>
-                            ${followUpHtml}
-                            ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" style="font-size:10px; color:#25D366; display:inline-flex; align-items:center; gap:3px; text-decoration:none;"><span>📱 ${c.phone}</span></a>` : ''}
+                            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                ${isExp && c.expansionBaseClient ? `<span style="color:#7c3aed; font-weight:600;">Cliente: ${c.expansionBaseClient}</span> <span>•</span>` : ''}
+                                <span>${c.company || "Sem Empresa"}</span>
+                                <span>•</span>
+                                <span style="color:var(--text-muted);">${c.niche || "Geral"}</span>
+                                ${cleanPhone ? `<span>•</span> <a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation();" data-tip="Abrir conversa direta no WhatsApp" style="color:#059669; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:3px;">📱 ${c.phone}</a>` : ''}
+                            </div>
+                            ${c.followUpResult ? `<div class="followup-result-preview" style="font-size:10.5px; padding:3px 7px; margin-top:5px;" data-tip="Último resultado registrado no follow-up"><i data-lucide="message-square" style="width:10px;height:10px;"></i> "${c.followUpResult}"</div>` : ''}
                         </div>
-                        ${c.followUpResult ? `<div class="followup-result-preview" style="font-size:9px; padding:2px 5px;" title="${c.followUpResult}"><i data-lucide="message-square" style="width:8px;height:8px;"></i> "${c.followUpResult}"</div>` : ''}
-                    </div>
 
-                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <button type="button" class="btn-card-followup" onclick="event.stopPropagation(); openFollowUpModalForContact('${c.id}')" title="Registrar / Ver Follow-up" style="font-size:9px; padding:2px 5px;">
-                                <i data-lucide="calendar" style="width:10px;height:10px;"></i> Follow-up
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;" onclick="event.stopPropagation();">
+                            <button type="button" class="btn-prompt-lead-val" data-id="${c.id}" data-val="${c.value || 0}" data-tip="Valor estimado desta venda. Clique para editar." style="font-size:12px; font-weight:700; color:${hasValue ? '#059669' : 'var(--text-muted)'}; background:${hasValue ? 'rgba(5,150,105,0.08)' : 'var(--bg-card)'}; border:1px solid ${hasValue ? 'rgba(5,150,105,0.3)' : 'var(--border-color)'}; border-radius:6px; padding:4px 9px; cursor:pointer; white-space:nowrap;">
+                                ${formatCurrency(c.value)} ✏️
                             </button>
-                            ${c.status !== 'won' ? `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente agora" style="padding:2px 6px; font-size:9.5px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px;"><i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente</button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
-                            <!-- Quick Status inline selector -->
-                            <select class="funnel-quick-status-sel" data-id="${c.id}" style="font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-primary); cursor:pointer; outline:none;" title="Alterar estágio">
+                            <select class="funnel-quick-status-sel" data-id="${c.id}" data-tip="Mover este lead para outra etapa do funil" style="font-size:11px; font-weight:600; padding:4px 8px; height:28px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-primary); cursor:pointer; outline:none;">
                                 <option value="lead" ${c.status === 'lead' ? 'selected' : ''}>Novo Lead</option>
                                 <option value="contacted" ${c.status === 'contacted' ? 'selected' : ''}>Contatado</option>
                                 <option value="interested" ${c.status === 'interested' ? 'selected' : ''}>Interessado</option>
@@ -6374,18 +6366,25 @@ function renderKanban() {
                                 <option value="lost" ${c.status === 'lost' ? 'selected' : ''}>Perdido (Lost)</option>
                             </select>
                         </div>
+                    </div>
 
-                        <!-- Quick Value Controls -->
-                        <div style="display:flex; align-items:center; gap:3px;">
-                            <button type="button" class="btn-prompt-lead-val" data-id="${c.id}" data-val="${c.value || 0}" title="Clique para digitar valor personalizado" style="font-size:11px; font-weight:700; color:${hasValue ? '#059669' : 'var(--text-muted)'}; background:${hasValue ? 'rgba(5,150,105,0.08)' : 'var(--bg-card)'}; border:1px solid ${hasValue ? 'rgba(5,150,105,0.3)' : 'var(--border-color)'}; border-radius:4px; padding:2px 6px; cursor:pointer;">
-                                ${formatCurrency(c.value)} ✏️
+                    <div class="funnel-lead-bottom" onclick="event.stopPropagation();">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1; min-width:180px;">
+                            <select class="funnel-quick-product-sel" data-id="${c.id}" data-tip="Indicar ou alterar o produto que este lead tem interesse (preenche o valor automaticamente se estiver zerado)" style="font-size:11px; font-weight:600; padding:4px 8px; height:28px; border-radius:6px; border:1px solid ${c.productName ? 'rgba(37,99,235,0.35)' : 'var(--border-color)'}; background:${c.productName ? 'var(--color-primary-glow)' : 'var(--bg-card)'}; color:${c.productName ? 'var(--color-primary)' : 'var(--text-secondary)'}; cursor:pointer; outline:none; max-width:250px; text-overflow:ellipsis;">
+                                <option value="" ${!c.productName ? 'selected' : ''}>+ Indicar Produto de Interesse...</option>
+                                ${productOptionsHtml}
+                                <option value="__custom__">✏️ Outro Serviço / Personalizado...</option>
+                            </select>
+                            ${followUpHtml}
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                            <button type="button" class="btn-card-followup" onclick="event.stopPropagation(); openFollowUpModalForContact('${c.id}')" data-tip="Agendar data ou registrar resultado de follow-up" style="font-size:11px; padding:4px 9px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">
+                                <i data-lucide="calendar" style="width:12px;height:12px;"></i> Follow-up
                             </button>
-                            <button type="button" class="btn-set-quick-val" data-id="${c.id}" data-val="400" title="Atribuir R$ 400 com 1 clique" style="font-size:9.5px; font-weight:700; padding:2px 5px; border-radius:4px; border:1px solid rgba(79,70,229,0.3); background:rgba(79,70,229,0.08); color:var(--color-primary); cursor:pointer;">
-                                R$ 400
-                            </button>
-                            <button type="button" class="btn-set-quick-val" data-id="${c.id}" data-val="0" title="Zerar valor (R$ 0)" style="font-size:9.5px; font-weight:600; padding:2px 5px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); cursor:pointer;">
-                                R$ 0
-                            </button>
+                            ${c.status !== 'won'
+                                ? `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" data-tip="Fechar negócio e criar cliente automaticamente com os dados deste lead" style="padding:4px 10px; font-size:11px; font-weight:700; border-radius:6px; border:1px solid #059669; background:rgba(5,150,105,0.1); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="user-check" style="width:12px;height:12px;"></i> Virar Cliente</button>`
+                                : `<span style="font-size:10.5px; font-weight:700; color:#059669; background:rgba(5,150,105,0.12); padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="check" style="width:11px;height:11px;"></i> Cliente</span>`}
                         </div>
                     </div>
                 `;
@@ -6405,12 +6404,6 @@ function renderKanban() {
                 card.querySelector(".btn-prompt-lead-val").onclick = () => {
                     promptEditLeadValue(c.id, c.value || 0);
                 };
-
-                card.querySelectorAll(".btn-set-quick-val").forEach(btn => {
-                    btn.onclick = () => {
-                        updateContactLeadValue(c.id, btn.getAttribute("data-val"));
-                    };
-                });
 
                 container.appendChild(card);
             });
@@ -6483,48 +6476,40 @@ function renderKanban() {
             ` : '';
 
             card.innerHTML = `
-                <div class="kanban-card-drag-handle">
+                <div class="kanban-card-drag-handle" data-tip="Arraste para mover este card entre as colunas do funil">
                     <i data-lucide="grip-vertical" style="width:14px; height:14px;"></i>
                 </div>
                 <div class="kanban-card-content">
                     ${expansionBadgeHtml}
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:4px;">
-                        <h4 class="kanban-card-title" style="margin:0;">${c.name}</h4>
-                        <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
-                            <button type="button" class="btn-card-followup" onclick="event.stopPropagation(); openFollowUpModalForContact('${c.id}')" title="Registrar / Ver Follow-up">
-                                <i data-lucide="calendar" style="width:9px;height:9px;"></i> Follow-up
-                            </button>
-                            ${c.status !== 'won' ? `<button type="button" class="btn-kanban-convert" onclick="event.stopPropagation(); openConversionModal('${c.id}')" title="Virar Cliente (Criar Cliente)" style="padding:2px 6px; font-size:9px; font-weight:700; border-radius:4px; border:1px solid #059669; background:rgba(5,150,105,0.08); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:2px; flex-shrink:0;">
-                                <i data-lucide="user-check" style="width:10px;height:10px;"></i> Virar Cliente
-                            </button>` : `<span style="font-size:9px; font-weight:700; color:#059669; background:rgba(5,150,105,0.1); padding:1px 5px; border-radius:3px;">Cliente</span>`}
-                        </div>
-                    </div>
-                    <div class="kanban-card-company" style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-                        <span>${c.company || "Sem Empresa"} <small style="color:var(--text-muted);font-size:9px;">(${c.niche || "Outro"})</small></span>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                        <h4 class="kanban-card-title" style="margin:0; flex:1; min-width:0; word-break:break-word;">${c.name}</h4>
                         ${regionBadgeHtml}
                     </div>
-                    <div style="margin: 3px 0;" onclick="event.stopPropagation();">
-                        <select class="kanban-card-quick-product-sel" data-id="${c.id}" style="font-size:9.5px; font-weight:600; padding:2px 5px; border-radius:4px; border:1px solid ${c.productName ? 'rgba(79,70,229,0.35)' : 'var(--border-color)'}; background:${c.productName ? 'rgba(79,70,229,0.08)' : 'var(--bg-card)'}; color:${c.productName ? 'var(--color-primary)' : 'var(--text-muted)'}; cursor:pointer; outline:none; width:100%; max-width:100%; text-overflow:ellipsis;" title="Clique para indicar ou alterar o produto de interesse deste lead">
-                            <option value="" ${!c.productName ? 'selected' : ''}>➕ Indicar Produto de Interesse...</option>
+                    <div class="kanban-card-company">
+                        ${c.company || "Sem Empresa"} <span style="opacity:0.65;">• ${c.niche || "Outro"}</span>
+                    </div>
+                    <div onclick="event.stopPropagation();">
+                        <select class="kanban-card-quick-product-sel" data-id="${c.id}" data-tip="Produto de interesse deste lead (clique para escolher ou trocar)" style="font-size:11px; font-weight:600; padding:4px 7px; border-radius:6px; border:1px solid ${c.productName ? 'rgba(37,99,235,0.3)' : 'var(--border-color)'}; background:${c.productName ? 'var(--color-primary-glow)' : 'var(--bg-app)'}; color:${c.productName ? 'var(--color-primary)' : 'var(--text-secondary)'}; cursor:pointer; outline:none; width:100%; max-width:100%; text-overflow:ellipsis;">
+                            <option value="" ${!c.productName ? 'selected' : ''}>+ Indicar Produto...</option>
                             ${kanbanProductOptionsHtml}
-                            <option value="__custom__">✏️ Outro Serviço / Personalizado...</option>
+                            <option value="__custom__">✏️ Outro Serviço...</option>
                         </select>
                     </div>
                     ${followUpBadgeHtml}
                     ${followUpResultHtml}
-                    <div class="kanban-card-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-                        <div style="display:flex; align-items:center; gap:3px;">
-                            <span class="kanban-card-value" onclick="event.stopPropagation(); promptEditLeadValue('${c.id}', ${c.value || 0})" title="Clique para editar valor estimado" style="cursor:pointer; display:inline-flex; align-items:center; gap:2px; font-weight:700;">
-                                ${formatCurrency(c.value)} ✏️
-                            </span>
-                            <button type="button" class="btn-kanban-quick-400" onclick="event.stopPropagation(); updateContactLeadValue('${c.id}', 400)" title="Atribuir R$ 400" style="padding:1px 4px; font-size:9px; font-weight:700; border-radius:3px; border:1px solid rgba(79,70,229,0.3); background:rgba(79,70,229,0.08); color:var(--color-primary); cursor:pointer;">
-                                400
+                    <div class="kanban-card-footer">
+                        <span class="kanban-card-value" onclick="event.stopPropagation(); promptEditLeadValue('${c.id}', ${c.value || 0})" data-tip="Valor estimado do negócio. Clique para editar." style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                            ${formatCurrency(c.value)} <i data-lucide="pencil" style="width:10px;height:10px;opacity:0.6;"></i>
+                        </span>
+                        <div class="kanban-card-icon-actions" onclick="event.stopPropagation();">
+                            <button type="button" class="kanban-mini-btn followup-btn" onclick="openFollowUpModalForContact('${c.id}')" data-tip="Agendar ou registrar follow-up">
+                                <i data-lucide="calendar" style="width:12px;height:12px;"></i>
                             </button>
-                            <button type="button" class="btn-kanban-quick-0" onclick="event.stopPropagation(); updateContactLeadValue('${c.id}', 0)" title="Zerar valor (R$ 0)" style="padding:1px 4px; font-size:9px; font-weight:600; border-radius:3px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-muted); cursor:pointer;">
-                                0
-                            </button>
+                            ${c.status !== 'won'
+                                ? `<button type="button" class="kanban-mini-btn convert-btn" onclick="openConversionModal('${c.id}')" data-tip="Fechar venda e converter em Cliente Ativo"><i data-lucide="user-check" style="width:12px;height:12px;"></i></button>`
+                                : `<span style="font-size:10px; font-weight:700; color:#059669; background:rgba(5,150,105,0.12); padding:2px 6px; border-radius:5px;" data-tip="Lead já convertido em cliente">Cliente</span>`}
+                            <span class="kanban-card-days" data-tip="Tempo desde o cadastro deste lead" style="font-size:10.5px; margin-left:2px;">${getDaysSince(c.createdAt)}</span>
                         </div>
-                        <span class="kanban-card-days">${getDaysSince(c.createdAt)}</span>
                     </div>
                 </div>
             `;
@@ -9484,6 +9469,11 @@ function activateViewUI(targetView) {
             view.classList.remove("active");
         }
     });
+
+    if (typeof updateHeaderBreadcrumb === 'function') {
+        updateHeaderBreadcrumb(targetView);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 navItems.forEach(item => {
@@ -16422,3 +16412,302 @@ setInterval(() => {
         });
     }
 }, 10000);
+
+
+// === EXECUTIVE UX ENGINE 2.0 ===
+(function initExecutiveUXEngine() {
+    const VIEW_LABELS = {
+        'dashboard': 'Visão Geral',
+        'kanban': 'Pipeline de Vendas',
+        'contacts': 'Contatos & Leads',
+        'proposals': 'Propostas Comerciais',
+        'customers': 'Clientes Ativos',
+        'tasks': 'Tarefas & Entregas',
+        'calendar': 'Agenda & Reuniões',
+        'projects': 'Projetos & Demos',
+        'contracts': 'Contratos',
+        'social-hub': 'Hub Social & Tráfego',
+        'marketing': 'Marketing & Canais',
+        'affiliates': 'Afiliados',
+        'finance': 'Controle Financeiro',
+        'products': 'Produtos & Serviços',
+        'documents': 'Documentos',
+        'templates': 'Modelos de Mensagem',
+        'users': 'Usuários'
+    };
+
+    // 1. Breadcrumb Sync
+    function updateHeaderBreadcrumb(viewName) {
+        const el = document.getElementById('headerActiveBreadcrumb');
+        if (el && viewName) {
+            el.textContent = VIEW_LABELS[viewName] || viewName;
+        }
+    }
+    window.updateHeaderBreadcrumb = updateHeaderBreadcrumb;
+
+    // Hook into nav item clicks to always keep breadcrumb fresh
+    document.addEventListener('click', (e) => {
+        const navItem = e.target.closest('.nav-item[data-view]');
+        if (navItem) {
+            updateHeaderBreadcrumb(navItem.getAttribute('data-view'));
+        }
+    });
+
+    // 2. Smart Floating Tooltip Engine ([data-tip])
+    let activeTipEl = null;
+    function getTooltipPopover() {
+        return document.getElementById('crmGlobalTooltip');
+    }
+
+    function positionTooltip(targetEl, pop) {
+        const rect = targetEl.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const margin = 10;
+
+        let top = rect.top - popRect.height - 9;
+        let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+
+        // If tooltip overflows top of viewport, place below target
+        if (top < margin) {
+            top = rect.bottom + 9;
+        }
+        // If collapsed sidebar nav item, place to the right
+        if (document.body.classList.contains('sidebar-collapsed') && targetEl.closest('.sidebar')) {
+            top = rect.top + (rect.height / 2) - (popRect.height / 2);
+            left = rect.right + 12;
+        }
+
+        // Clamp horizontally inside viewport
+        if (left < margin) left = margin;
+        if (left + popRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - popRect.width - margin;
+        }
+        if (top + popRect.height > window.innerHeight - margin) {
+            top = window.innerHeight - popRect.height - margin;
+        }
+
+        pop.style.top = Math.round(top) + 'px';
+        pop.style.left = Math.round(left) + 'px';
+    }
+
+    function showTooltip(targetEl) {
+        const pop = getTooltipPopover();
+        if (!pop || !targetEl) return;
+        const text = targetEl.getAttribute('data-tip');
+        if (!text) return;
+
+        activeTipEl = targetEl;
+        pop.textContent = text;
+        pop.setAttribute('aria-hidden', 'false');
+        pop.classList.add('visible');
+        positionTooltip(targetEl, pop);
+    }
+
+    function hideTooltip() {
+        const pop = getTooltipPopover();
+        if (!pop) return;
+        activeTipEl = null;
+        pop.classList.remove('visible');
+        pop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('mouseover', (e) => {
+        const target = e.target.closest('[data-tip]');
+        if (target && target !== activeTipEl) {
+            showTooltip(target);
+        } else if (!target && activeTipEl) {
+            hideTooltip();
+        }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+        if (!activeTipEl) return;
+        const related = e.relatedTarget;
+        if (!related || !activeTipEl.contains(related)) {
+            const nextTip = related && related.closest ? related.closest('[data-tip]') : null;
+            if (nextTip) showTooltip(nextTip);
+            else hideTooltip();
+        }
+    });
+
+    document.addEventListener('scroll', hideTooltip, true);
+    window.addEventListener('resize', hideTooltip);
+
+    // 3. Collapsible Sidebar Rail
+    function initSidebarCollapse() {
+        const btn = document.getElementById('btnCollapseSidebar');
+        const saved = localStorage.getItem('webco_sidebar_collapsed');
+        if (saved === 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+        if (btn) {
+            btn.onclick = () => {
+                document.body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem('webco_sidebar_collapsed', document.body.classList.contains('sidebar-collapsed') ? 'true' : 'false');
+                hideTooltip();
+            };
+        }
+    }
+
+    // 4. Unified Action Dropdown Menus
+    function closeAllDropdowns(exceptWrap = null) {
+        document.querySelectorAll('.dropdown-menu-wrap.open').forEach(w => {
+            if (w !== exceptWrap) w.classList.remove('open');
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('#btnHeaderQuickAction, [data-dropdown-trigger]');
+        if (trigger) {
+            e.stopPropagation();
+            const wrap = trigger.closest('.dropdown-menu-wrap');
+            if (wrap) {
+                const willOpen = !wrap.classList.contains('open');
+                closeAllDropdowns(wrap);
+                wrap.classList.toggle('open', willOpen);
+            }
+            return;
+        }
+
+        const item = e.target.closest('.dropdown-item');
+        if (item) {
+            const quickAct = item.getAttribute('data-quick-action');
+            closeAllDropdowns();
+            if (quickAct) {
+                if (quickAct === 'lead') {
+                    const b = document.getElementById('btnAddContact');
+                    if (b) b.click();
+                } else if (quickAct === 'expansion') {
+                    const b = document.getElementById('btnOpenNewExpansionPipeline');
+                    if (b) b.click();
+                } else if (quickAct === 'customer') {
+                    const b = document.getElementById('btnCreateCustomer');
+                    if (b) b.click();
+                } else if (quickAct === 'task') {
+                    const b = document.getElementById('btnCreateTask') || document.getElementById('btnAddTask');
+                    if (b) b.click();
+                    else if (typeof switchView === 'function') switchView('tasks');
+                } else if (quickAct === 'invoice') {
+                    const b = document.getElementById('btnCreateInvoice');
+                    if (b) b.click();
+                }
+            }
+            return;
+        }
+
+        if (!e.target.closest('.dropdown-menu-wrap')) {
+            closeAllDropdowns();
+        }
+    });
+
+    // 5. Dashboard Operational Tabs
+    function applyDashboardTab(tabKey) {
+        const key = tabKey || 'overview';
+        localStorage.setItem('webco_dashboard_tab', key);
+
+        document.querySelectorAll('#dashboardTabsBar .exec-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-dashtab') === key);
+        });
+
+        document.querySelectorAll('.dash-tab-panel').forEach(panel => {
+            const pKey = panel.getAttribute('data-dashtab-panel');
+            if (key === 'all' || pKey === key) {
+                panel.classList.remove('tab-hidden');
+            } else {
+                panel.classList.add('tab-hidden');
+            }
+        });
+
+        // Trigger Chart.js resize when finance tab becomes visible
+        if (key === 'finance' || key === 'all') {
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+            }, 60);
+        }
+    }
+    window.applyDashboardTab = applyDashboardTab;
+
+    function initDashboardTabs() {
+        const bar = document.getElementById('dashboardTabsBar');
+        if (!bar) return;
+        bar.querySelectorAll('.exec-tab-btn').forEach(btn => {
+            btn.onclick = () => applyDashboardTab(btn.getAttribute('data-dashtab'));
+        });
+        const savedTab = localStorage.getItem('webco_dashboard_tab') || 'overview';
+        applyDashboardTab(savedTab);
+    }
+
+    // 6. Clear Contacts Filters Button
+    function initClearContactsFilters() {
+        const btn = document.getElementById('btnClearContactsFilters');
+        if (!btn) return;
+        btn.onclick = () => {
+            const s = document.getElementById('contactsSearchInput');
+            const n = document.getElementById('contactsNicheFilter');
+            const st = document.getElementById('filterStatus');
+            const r = document.getElementById('contactsRegionFilter');
+            if (s) s.value = '';
+            if (n) n.value = 'all';
+            if (st) st.value = 'all';
+            if (r) r.value = 'all';
+            if (typeof contactsTableState !== 'undefined') contactsTableState.currentPage = 1;
+            if (typeof renderContacts === 'function') renderContacts();
+            if (typeof showToast === 'function') showToast('Filtros de contatos limpos.', 'info');
+        };
+    }
+
+    // 7. Operational Quick-Guide Modal
+    function initOpsGuideModal() {
+        const modal = document.getElementById('opsGuideModal');
+        const btnOpen = document.getElementById('btnOpenOpsGuide');
+        const btnClose = document.getElementById('btnCloseOpsGuide');
+        const btnOk = document.getElementById('btnOkOpsGuide');
+        if (!modal) return;
+
+        const open = () => {
+            modal.classList.add('active');
+            if (typeof safeCreateIcons === 'function') safeCreateIcons();
+        };
+        const close = () => modal.classList.remove('active');
+
+        if (btnOpen) btnOpen.onclick = open;
+        if (btnClose) btnClose.onclick = close;
+        if (btnOk) btnOk.onclick = close;
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) close();
+        });
+    }
+
+    // 8. Global Keyboard Shortcuts (Ctrl+K for search, Esc to close dropdowns/guide)
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            const search = document.getElementById('globalSearch');
+            if (search) {
+                search.focus();
+                search.select();
+            }
+        } else if (e.key === 'Escape') {
+            closeAllDropdowns();
+            hideTooltip();
+            const gm = document.getElementById('opsGuideModal');
+            if (gm) gm.classList.remove('active');
+        }
+    });
+
+    function bootUX() {
+        initSidebarCollapse();
+        initDashboardTabs();
+        initClearContactsFilters();
+        initOpsGuideModal();
+        const activeNav = document.querySelector('.nav-item.active');
+        if (activeNav) updateHeaderBreadcrumb(activeNav.getAttribute('data-view'));
+        if (typeof safeCreateIcons === 'function') safeCreateIcons();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootUX);
+    } else {
+        bootUX();
+    }
+})();
