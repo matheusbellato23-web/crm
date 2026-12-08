@@ -183,14 +183,16 @@ let state = {
 
 // Default Catalogs
 const defaultProducts = [
-    { id: "p1", name: "Criação de Site Profissional", description: "Landing page ou site institucional de alto desempenho, responsivo e otimizado para SEO.", price: 3500.00, cost: 250.00, type: "single", suggestedAddons: ["p5", "p6", "p8"] },
+    { id: "p1", name: "Criação de Site Profissional", description: "Site institucional profissional e responsivo. Setup: R$ 450,00 + Recorrência mensal: R$ 40,00/mês (Custo único inicial: R$ 40,00).", price: 450.00, cost: 40.00, recurringPrice: 40.00, type: "single", isCore: true, suggestedAddons: ["p10"] },
     { id: "p2", name: "Desenvolvimento E-commerce", description: "Loja virtual completa com meios de pagamento integrados e gerenciador de estoque.", price: 7500.00, cost: 500.00, type: "single", suggestedAddons: ["p3", "p5", "p6", "p8"] },
     { id: "p3", name: "Gestão de Google Ads", description: "Campanhas otimizadas de tráfego pago no Google para captação diária de leads qualificados.", price: 1200.00, cost: 100.00, type: "monthly", suggestedAddons: [] },
     { id: "p4", name: "Otimização de Velocidade & SEO", description: "Otimização técnica para carregar em <1s e subir no ranking de buscas do Google.", price: 1800.00, cost: 150.00, type: "single", suggestedAddons: [] },
     { id: "p5", name: "Suporte & Manutenção Mensal", description: "Backups semanais, atualizações de segurança e suporte para alterações no site.", price: 350.00, cost: 50.00, type: "monthly", suggestedAddons: [] },
     { id: "p6", name: "Hospedagem Cloud Pro", description: "Servidor cloud VPS dedicado de alto desempenho com CDN Cloudflare ativa.", price: 90.00, cost: 35.00, type: "monthly", suggestedAddons: [] },
     { id: "p7", name: "Hospedagem Cloud Basic", description: "Servidor compartilhado padrão para sites de baixo tráfego.", price: 49.00, cost: 15.00, type: "monthly", suggestedAddons: [] },
-    { id: "p8", name: "Registro & Renovação de Domínio", description: "Registro e renovação anual de domínio (.com.br / .com). Custo Registro.br: R$ 40,00 | Cobrado: R$ 50,00 (Lucro R$ 10,00/ano).", price: 50.00, cost: 40.00, type: "yearly", suggestedAddons: [] }
+    { id: "p8", name: "Registro & Renovação de Domínio", description: "Registro e renovação anual de domínio (.com.br / .com). Custo Registro.br: R$ 40,00 | Cobrado: R$ 50,00 (Lucro R$ 10,00/ano).", price: 50.00, cost: 40.00, type: "yearly", isCore: false, suggestedAddons: [] },
+    { id: "p10", name: "Hospedagem & Manutenção Webco", description: "Recorrência mensal de hospedagem, SSL e suporte básico.", price: 40.00, cost: 0.00, type: "monthly", isCore: false, suggestedAddons: [] },
+    { id: "p11", name: "Automação & Integração WordPress (Posts)", description: "Integração de automação para publicação de posts no WordPress.", price: 400.00, cost: 0.00, type: "single", isCore: true, suggestedAddons: [] }
 ];
 
 const defaultAffiliates = [
@@ -6344,7 +6346,8 @@ function renderKanban() {
                 const card = document.createElement("div");
                 const productOptionsHtml = (env.products || []).map(p => {
                     const isSel = (c.productId === p.id) || (c.productName && c.productName.toLowerCase().trim() === p.name.toLowerCase().trim());
-                    return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)})`;
+                    const extraRec = p.recurringPrice && Number(p.recurringPrice) > 0 ? ` + ${formatCurrency(p.recurringPrice)}/mês` : (p.type === 'monthly' ? '/mês' : '');
+                return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)}${extraRec})</option>`;
                 }).join('');
                 const isExp = c.isExpansion === true;
                 card.className = 'funnel-lead-row-card' + (isExp ? ' is-expansion' : '');
@@ -6469,7 +6472,8 @@ function renderKanban() {
             const card = document.createElement("div");
             const kanbanProductOptionsHtml = (env.products || []).map(p => {
                 const isSel = (c.productId === p.id) || (c.productName && c.productName.toLowerCase().trim() === p.name.toLowerCase().trim());
-                return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)})`;
+                const extraRec = p.recurringPrice && Number(p.recurringPrice) > 0 ? ` + ${formatCurrency(p.recurringPrice)}/mês` : (p.type === 'monthly' ? '/mês' : '');
+                return `<option value="${p.id}" ${isSel ? 'selected' : ''}>📦 ${p.name} (${formatCurrency(p.price)}${extraRec})</option>`;
             }).join('');
             card.className = "kanban-card";
             if (c.isExpansion) {
@@ -7927,7 +7931,8 @@ function populateContactProductDropdown() {
             const opt = document.createElement("option");
             opt.value = p.id;
             const recurrenceLabel = p.type === 'monthly' ? '/mês' : (p.type === 'yearly' ? '/ano' : '');
-            opt.innerText = `${p.name} (${formatCurrency(p.price)}${recurrenceLabel})`;
+            const extraRec = p.recurringPrice && Number(p.recurringPrice) > 0 ? ` + ${formatCurrency(p.recurringPrice)}/mês` : '';
+            opt.innerText = `${p.name} (${formatCurrency(p.price)}${recurrenceLabel}${extraRec})`;
             select.appendChild(opt);
         });
     }
@@ -8701,6 +8706,7 @@ function openConversionModal(contactId) {
 
     if (targetProduct) {
         select.value = targetProduct.id;
+        select.dispatchEvent(new Event("change"));
         document.getElementById("conversionPrice").value = c.value && Number(c.value) > 0 ? c.value : targetProduct.price;
         document.getElementById("conversionType").value = targetProduct.type;
     } else {
@@ -8840,6 +8846,20 @@ document.getElementById("conversionForm").addEventListener("submit", (e) => {
 
         // Core
         registerItem(product.name, finalPrice, billingType, "-core");
+
+        // Auto-register one-time product cost (e.g. R$ 40,00 único na Criação de Site)
+        if (product.cost && Number(product.cost) > 0) {
+            if (!env.expenses) env.expenses = [];
+            env.expenses.push({
+                id: "exp_cost_" + Date.now(),
+                description: `Custo único — ${product.name} (${contact.company || contact.name})`,
+                category: "Infraestrutura",
+                supplier: "Custo de Setup / Domínio",
+                recurrence: "single",
+                value: Number(product.cost),
+                date: new Date().toISOString().split("T")[0]
+            });
+        }
 
         // Addons
         document.querySelectorAll(".conversion-addon-checkbox:checked").forEach((cb, idx) => {
