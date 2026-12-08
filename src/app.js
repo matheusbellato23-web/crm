@@ -5122,6 +5122,7 @@ function getDashPeriodRange() {
 
 function renderDashboard() {
     applyDashboardCustomization();
+    if (typeof renderCommercialOpsDashboard === 'function') renderCommercialOpsDashboard();
     if (typeof fetchRealtimeTelemetry === 'function') {
         fetchRealtimeTelemetry().then(data => {
             if (data && typeof updateDashboardLiveTelemetry === 'function') {
@@ -5582,6 +5583,7 @@ function renderContacts() {
     if (elGrafica) elGrafica.innerText = graficaCount;
     if (elAgent) elAgent.innerText = agentCount;
     if (elPipe) elPipe.innerText = formatCurrency(pipelineValue);
+    if (typeof renderContactsKpiRibbon === 'function') renderContactsKpiRibbon(allContacts, filterStatus);
 
     // Apply Status Filter
     let filtered = allContacts;
@@ -11993,12 +11995,17 @@ window.addEventListener("DOMContentLoaded", () => {
             const chkRecent = document.getElementById("chkShowRecentLeads");
             const chkUrgent = document.getElementById("chkShowUrgentTasks");
             
+            const getChk = (id) => { const el = document.getElementById(id); return el ? el.checked : true; };
             const settings = {
-                showKpis: chkKpis ? chkKpis.checked : true,
-                showFinancialChart: chkFinancial ? chkFinancial.checked : true,
-                showFunnelChart: chkFunnel ? chkFunnel.checked : true,
-                showRecentLeads: chkRecent ? chkRecent.checked : true,
-                showUrgentTasks: chkUrgent ? chkUrgent.checked : true
+                showKpis: getChk("chkShowKpiGrid"),
+                showCommercialOps: getChk("chkShowCommercialOps"),
+                showBalanceRow: getChk("chkShowBalanceRow"),
+                showFinancialChart: getChk("chkShowFinancialChart"),
+                showFunnelChart: getChk("chkShowFunnelChart"),
+                showForecast: getChk("chkShowForecast"),
+                showTrafficOrigins: getChk("chkShowTrafficOrigins"),
+                showRecentLeads: getChk("chkShowRecentLeads"),
+                showUrgentTasks: getChk("chkShowUrgentTasks")
             };
             
             localStorage.setItem("nexus_crm_dashboard_widgets", JSON.stringify(settings));
@@ -16801,4 +16808,283 @@ setInterval(() => {
     } else {
         bootUX();
     }
+})();
+
+
+// === COMMERCIAL OPERATIONS ANALYTICS & CUSTOMIZABLE KPI STRIP ===
+(function initCommercialOpsModule() {
+    const CONTACTS_KPI_STORAGE_KEY = 'webco_contacts_kpi_prefs_v1';
+    const DEFAULT_CONTACTS_KPIS = ['interested', 'proposal', 'negotiating', 'won', 'lost', 'value'];
+
+    let contactsKpiScope = localStorage.getItem('webco_contacts_kpi_scope') || 'all';
+    let dashOpsScope = localStorage.getItem('webco_dash_ops_scope') || 'all';
+
+    const CONTACTS_KPI_CATALOG = [
+        { key: 'total',       label: 'Base Total',           icon: 'users',          color: '#2563eb', bg: 'rgba(37,99,235,0.1)',   filterStatus: 'all' },
+        { key: 'lead',        label: 'Novos Leads',          icon: 'user-plus',      color: '#64748b', bg: 'rgba(100,116,139,0.1)', filterStatus: 'lead' },
+        { key: 'contacted',   label: 'Contatados',           icon: 'send',           color: '#0284c7', bg: 'rgba(2,132,199,0.1)',   filterStatus: 'contacted' },
+        { key: 'interested',  label: 'Interessados',         icon: 'flame',          color: '#d97706', bg: 'rgba(217,119,6,0.12)',  filterStatus: 'interested' },
+        { key: 'proposal',    label: 'Proposta Enviada',     icon: 'file-text',      color: '#0d9488', bg: 'rgba(13,148,136,0.12)', filterStatus: 'proposal' },
+        { key: 'negotiating', label: 'Em Negociação',        icon: 'handshake',      color: '#ea580c', bg: 'rgba(234,88,12,0.12)',  filterStatus: 'negotiating' },
+        { key: 'won',         label: 'Ganhos (Won)',         icon: 'trophy',         color: '#059669', bg: 'rgba(5,150,105,0.12)',  filterStatus: 'won' },
+        { key: 'lost',        label: 'Perdidos (Lost)',      icon: 'x-circle',       color: '#dc2626', bg: 'rgba(220,38,38,0.12)',  filterStatus: 'lost' },
+        { key: 'agente',      label: 'Leads Agente AI',      icon: 'bot',            color: '#6366f1', bg: 'rgba(99,102,241,0.12)', filterStatus: 'agente' },
+        { key: 'grafica',     label: 'Nicho Gráficas',       icon: 'printer',        color: '#0d9488', bg: 'rgba(13,148,136,0.1)',  filterStatus: null },
+        { key: 'value',       label: 'Valor Estimado',       icon: 'dollar-sign',    color: '#059669', bg: 'rgba(5,150,105,0.1)',   filterStatus: null, isMoney: true }
+    ];
+
+    function getSelectedContactsKpis() {
+        try {
+            const raw = localStorage.getItem(CONTACTS_KPI_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
+        } catch (e) {}
+        return [...DEFAULT_CONTACTS_KPIS];
+    }
+
+    function saveSelectedContactsKpis(list) {
+        localStorage.setItem(CONTACTS_KPI_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function isAgentContact(c) {
+        return c.source === 'Agente Comercial' ||
+            (c.source || '').toLowerCase().includes('maps') ||
+            (c.id && c.id.includes('agente')) ||
+            (c.notes && c.notes.toLowerCase().includes('agente'));
+    }
+
+    function filterContactsByScope(contacts, scope) {
+        if (scope === 'manual') {
+            return contacts.filter(c => typeof isManualLead === 'function' ? isManualLead(c) : !isAgentContact(c));
+        }
+        if (scope === 'agent') {
+            return contacts.filter(c => isAgentContact(c));
+        }
+        return contacts;
+    }
+
+    function computeMetricData(pool, key) {
+        const total = pool.length || 1;
+        if (key === 'total') {
+            return { valueText: String(pool.length), sub: '100% do recorte' };
+        }
+        if (key === 'agente') {
+            const list = pool.filter(isAgentContact);
+            const pct = Math.round((list.length / total) * 100);
+            return { valueText: String(list.length), sub: `${pct}% da base` };
+        }
+        if (key === 'grafica') {
+            const list = pool.filter(c => c.niche === 'Gráfica');
+            const pct = Math.round((list.length / total) * 100);
+            return { valueText: String(list.length), sub: `${pct}% da base` };
+        }
+        if (key === 'value') {
+            const sum = pool.filter(c => c.status !== 'lost').reduce((s, c) => s + (Number(c.value) || 0), 0);
+            return { valueText: formatCurrency(sum), sub: 'Exclui perdidos' };
+        }
+        // Stage metric
+        const list = pool.filter(c => c.status === key);
+        const pct = pool.length > 0 ? ((list.length / pool.length) * 100).toFixed(list.length > 0 && (list.length / pool.length) < 0.1 ? 1 : 0) : 0;
+        const valSum = list.reduce((s, c) => s + (Number(c.value) || 0), 0);
+        const sub = valSum > 0 ? `${pct}% • ${formatCurrency(valSum)}` : `${pct}% do recorte`;
+        return { valueText: String(list.length), sub };
+    }
+
+    function renderContactsKpiPicker() {
+        const container = document.getElementById('contactsKpiPickerList');
+        if (!container) return;
+        const selected = getSelectedContactsKpis();
+        container.innerHTML = '';
+
+        CONTACTS_KPI_CATALOG.forEach(item => {
+            const lbl = document.createElement('label');
+            lbl.className = 'kpi-picker-option';
+            lbl.innerHTML = `
+                <input type="checkbox" value="${item.key}" ${selected.includes(item.key) ? 'checked' : ''}>
+                <span style="width:8px; height:8px; border-radius:50%; background:${item.color}; flex-shrink:0;"></span>
+                <span style="flex:1;">${item.label}</span>
+            `;
+            const cb = lbl.querySelector('input');
+            cb.addEventListener('change', (e) => {
+                e.stopPropagation();
+                let current = getSelectedContactsKpis();
+                if (cb.checked) {
+                    if (!current.includes(item.key)) current.push(item.key);
+                } else {
+                    if (current.length <= 1) {
+                        cb.checked = true;
+                        if (typeof showToast === 'function') showToast('Mantenha pelo menos 1 indicador ativo.', 'info');
+                        return;
+                    }
+                    current = current.filter(k => k !== item.key);
+                }
+                // Preserve catalog order
+                current = CONTACTS_KPI_CATALOG.map(x => x.key).filter(k => current.includes(k));
+                saveSelectedContactsKpis(current);
+                if (typeof renderContacts === 'function') renderContacts();
+            });
+            lbl.addEventListener('click', (e) => e.stopPropagation());
+            container.appendChild(lbl);
+        });
+    }
+
+    function renderContactsKpiRibbon(allContacts, activeFilterStatus) {
+        const ribbon = document.getElementById('contactsKpiRibbon');
+        if (!ribbon) return;
+
+        // Sync scope pills
+        const scopeGroup = document.getElementById('contactsKpiScopeGroup');
+        if (scopeGroup) {
+            scopeGroup.querySelectorAll('.scope-pill-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-kpi-scope') === contactsKpiScope);
+                btn.onclick = () => {
+                    contactsKpiScope = btn.getAttribute('data-kpi-scope');
+                    localStorage.setItem('webco_contacts_kpi_scope', contactsKpiScope);
+                    if (typeof renderContacts === 'function') renderContacts();
+                };
+            });
+        }
+
+        const pool = filterContactsByScope(allContacts || [], contactsKpiScope);
+        const selectedKeys = getSelectedContactsKpis();
+        ribbon.innerHTML = '';
+
+        selectedKeys.forEach(key => {
+            const def = CONTACTS_KPI_CATALOG.find(x => x.key === key);
+            if (!def) return;
+            const data = computeMetricData(pool, key);
+            const isFilterable = def.filterStatus !== null;
+            const isActive = isFilterable && activeFilterStatus === def.filterStatus && def.filterStatus !== 'all';
+
+            const card = document.createElement('div');
+            card.className = 'kpi-card contacts-kpi-card' + (isActive ? ' is-filter-active' : '') + (!isFilterable ? ' non-filter' : '');
+            card.innerHTML = `
+                <div class="kpi-card-header">
+                    <span class="kpi-title" style="font-size:11.5px;">${def.label}</span>
+                    <div class="kpi-icon-wrapper" style="width:28px; height:28px; background:${def.bg}; color:${def.color}; border-radius:6px;">
+                        <i data-lucide="${def.icon}" style="width:14px;height:14px;"></i>
+                    </div>
+                </div>
+                <h4 class="kpi-value" style="margin:0; font-size:21px; color:${def.color};">${data.valueText}</h4>
+                <span class="kpi-subhint" style="font-size:11px;">${data.sub}</span>
+            `;
+
+            if (isFilterable) {
+                card.onclick = () => {
+                    const statusSel = document.getElementById('filterStatus');
+                    if (statusSel) {
+                        statusSel.value = (statusSel.value === def.filterStatus && def.filterStatus !== 'all') ? 'all' : def.filterStatus;
+                        if (typeof contactsTableState !== 'undefined') contactsTableState.currentPage = 1;
+                        if (typeof renderContacts === 'function') renderContacts();
+                    }
+                };
+            }
+
+            ribbon.appendChild(card);
+        });
+
+        renderContactsKpiPicker();
+        if (typeof safeCreateIcons === 'function') safeCreateIcons(ribbon);
+    }
+    window.renderContactsKpiRibbon = renderContactsKpiRibbon;
+
+    // ---------------------------------------------------------------------
+    // Dashboard Commercial Operations Panel (#widgetCommercialOps)
+    // ---------------------------------------------------------------------
+    function renderCommercialOpsDashboard() {
+        const stagesContainer = document.getElementById('dashCommercialOpsStages');
+        if (!stagesContainer) return;
+        const env = typeof getEnv === 'function' ? getEnv() : null;
+        if (!env || !Array.isArray(env.contacts)) return;
+
+        // Wire scope pills
+        const scopeGroup = document.getElementById('dashOpsScopeGroup');
+        if (scopeGroup) {
+            scopeGroup.querySelectorAll('.scope-pill-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-ops-scope') === dashOpsScope);
+                btn.onclick = () => {
+                    dashOpsScope = btn.getAttribute('data-ops-scope');
+                    localStorage.setItem('webco_dash_ops_scope', dashOpsScope);
+                    renderCommercialOpsDashboard();
+                };
+            });
+        }
+
+        const pool = filterContactsByScope(env.contacts, dashOpsScope);
+        const total = pool.length;
+
+        const STAGES = [
+            { key: 'lead',        label: 'Novos',        color: '#64748b' },
+            { key: 'contacted',   label: 'Contatados',   color: '#2563eb' },
+            { key: 'interested',  label: 'Interessados', color: '#d97706' },
+            { key: 'proposal',    label: 'Proposta',     color: '#0d9488' },
+            { key: 'negotiating', label: 'Negociação',   color: '#ea580c' },
+            { key: 'won',         label: 'Ganhos (Won)', color: '#059669' },
+            { key: 'lost',        label: 'Perdidos',     color: '#dc2626' }
+        ];
+
+        stagesContainer.innerHTML = '';
+        const counts = {};
+
+        STAGES.forEach(st => {
+            const list = pool.filter(c => c.status === st.key);
+            counts[st.key] = list.length;
+            const pct = total > 0 ? (list.length / total) * 100 : 0;
+            const pctLabel = pct > 0 && pct < 1 ? pct.toFixed(1) : Math.round(pct);
+            const valSum = list.reduce((s, c) => s + (Number(c.value) || 0), 0);
+
+            const tile = document.createElement('div');
+            tile.className = 'ops-stage-tile';
+            tile.innerHTML = `
+                <span class="ops-stage-name">
+                    <span style="width:7px;height:7px;border-radius:50%;background:${st.color};flex-shrink:0;"></span>
+                    ${st.label}
+                </span>
+                <span class="ops-stage-count" style="color:${st.color};">${list.length}</span>
+                <div class="ops-stage-bar">
+                    <div class="ops-stage-bar-fill" style="width:${Math.min(100, Math.max(pct > 0 ? 4 : 0, pct))}%; background:${st.color};"></div>
+                </div>
+                <div class="ops-stage-meta">
+                    <span>${pctLabel}%</span>
+                    <span>${valSum > 0 ? formatCurrency(valSum) : '—'}</span>
+                </div>
+            `;
+
+            tile.onclick = () => {
+                const statusSel = document.getElementById('filterStatus');
+                if (statusSel) statusSel.value = st.key;
+                if (typeof contactsTableState !== 'undefined') contactsTableState.currentPage = 1;
+                if (typeof switchView === 'function') switchView('contacts');
+            };
+
+            stagesContainer.appendChild(tile);
+        });
+
+        // Efficiency Ratios
+        const engaged = (counts.interested || 0) + (counts.proposal || 0) + (counts.negotiating || 0) + (counts.won || 0);
+        const interestRate = total > 0 ? ((engaged / total) * 100).toFixed(1) : '0.0';
+        const closedTotal = (counts.won || 0) + (counts.lost || 0);
+        const winRate = closedTotal > 0 ? (((counts.won || 0) / closedTotal) * 100).toFixed(1) : '0.0';
+        const lossRate = closedTotal > 0 ? (((counts.lost || 0) / closedTotal) * 100).toFixed(1) : '0.0';
+
+        const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+        setTxt('dashOpsInterestRate', `${interestRate}%`);
+        setTxt('dashOpsInterestSub', `${engaged} de ${total} avançaram`);
+        setTxt('dashOpsWinRate', `${winRate}%`);
+        setTxt('dashOpsWinSub', `${counts.won || 0} ganhos de ${closedTotal} encerrados`);
+        setTxt('dashOpsLossRate', `${lossRate}%`);
+        setTxt('dashOpsLossSub', `${counts.lost || 0} perdidos de ${closedTotal} encerrados`);
+    }
+    window.renderCommercialOpsDashboard = renderCommercialOpsDashboard;
+
+    // Reset button for Contacts KPI Picker
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('#btnResetContactsKpiPrefs')) {
+            saveSelectedContactsKpis([...DEFAULT_CONTACTS_KPIS]);
+            if (typeof renderContacts === 'function') renderContacts();
+            if (typeof showToast === 'function') showToast('Indicadores comerciais restaurados ao padrão!', 'success');
+        }
+    });
 })();

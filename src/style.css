@@ -4692,3 +4692,226 @@ body.sidebar-collapsed .btn-collapse-sidebar svg {
     display: block;
     stroke: currentColor;
 }
+
+
+/* === COMMERCIAL OPS DASHBOARD & CUSTOMIZABLE KPI STRIP === */
+
+/* Contacts Customizable KPI Header & Cards */
+.contacts-kpi-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: -8px;
+}
+
+.scope-pill-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 2px;
+}
+
+.scope-pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: var(--font-primary);
+}
+
+.scope-pill-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-card-hover);
+}
+
+.scope-pill-btn.active {
+    background: var(--color-primary);
+    color: #ffffff;
+}
+
+.kpi-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 2px 0;
+}
+
+.kpi-picker-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    user-select: none;
+    transition: background var(--transition-fast);
+}
+
+.kpi-picker-option:hover {
+    background: var(--bg-card-hover);
+}
+
+.kpi-picker-option input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.contacts-kpi-card {
+    cursor: pointer;
+    position: relative;
+    padding: 14px 16px !important;
+    gap: 6px !important;
+    transition: all var(--transition-fast);
+}
+
+.contacts-kpi-card.is-filter-active {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 2px var(--color-primary-glow), var(--shadow-md) !important;
+}
+
+.contacts-kpi-card.non-filter {
+    cursor: default;
+}
+
+/* Dashboard Commercial Operations Panel */
+.commercial-ops-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.commercial-ops-stages {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(115px, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 1220px) {
+    .commercial-ops-stages {
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    }
+}
+
+.ops-stage-tile {
+    background: var(--bg-app);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.ops-stage-tile:hover {
+    border-color: var(--color-primary);
+    background: var(--bg-card);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.ops-stage-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ops-stage-count {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.ops-stage-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    gap: 4px;
+}
+
+.ops-stage-bar {
+    height: 4px;
+    width: 100%;
+    background: var(--border-color);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.ops-stage-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.35s ease;
+}
+
+.commercial-ops-ratios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.ops-ratio-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-app);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.ops-ratio-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ops-ratio-sub {
+    display: block;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.ops-ratio-val {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
