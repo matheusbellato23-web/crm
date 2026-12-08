@@ -93,7 +93,7 @@
           "email": "contato@graficasaojose.com.br",
           "phone": "(11) 97111-2222",
           "niche": "Gráfica",
-          "status": "proposal",
+          "status": "contacted",
           "value": 0,
           "notes": "Pediu para entrar em contato após o dia 15 sobre proposta de site.",
           "source": "Agente Comercial",
@@ -170,7 +170,8 @@
               "timestamp": "2026-10-26T20:57:03.576Z"
             }
           ],
-          "isManual": false
+          "isManual": false,
+          "lossReason": "Número sem WhatsApp (detectado por log)"
         },
         {
           "id": "c_agente_1793048223576_f8e",
@@ -192,7 +193,8 @@
               "timestamp": "2026-10-26T20:57:03.576Z"
             }
           ],
-          "isManual": false
+          "isManual": false,
+          "lossReason": "Número sem WhatsApp (detectado por log)"
         },
         {
           "id": "c_agente_1793048223576_knx",
@@ -703,7 +705,7 @@
           "email": "",
           "phone": "(11) 97724-8068",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Sem site no Google Maps",
           "source": "Agente Comercial",
@@ -714,6 +716,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.578Z"
+            },
+            {
+              "id": "act_179672141118950d",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.189Z"
             }
           ],
           "isManual": false
@@ -791,7 +799,7 @@
           "email": "",
           "phone": "(11) 97787-3991",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Site existente (avaliar qualidade)",
           "source": "Agente Comercial",
@@ -802,6 +810,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.579Z"
+            },
+            {
+              "id": "act_1796721411189vht",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.189Z"
             }
           ],
           "isManual": false
@@ -835,7 +849,7 @@
           "email": "",
           "phone": "(11) 98456-6956",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Site existente (avaliar qualidade)",
           "source": "Agente Comercial",
@@ -846,6 +860,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.580Z"
+            },
+            {
+              "id": "act_1796721411189nor",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.189Z"
             }
           ],
           "isManual": false
@@ -901,7 +921,7 @@
           "email": "",
           "phone": "(11) 95283-3700",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Sem site no Google Maps",
           "source": "Agente Comercial",
@@ -912,6 +932,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
+            },
+            {
+              "id": "act_17967214111896qq",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.189Z"
             }
           ],
           "isManual": false
@@ -1187,7 +1213,7 @@
           "email": "",
           "phone": "(11) 93335-1194",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Site existente (avaliar qualidade)",
           "source": "Agente Comercial",
@@ -1198,6 +1224,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.581Z"
+            },
+            {
+              "id": "act_1796721411190czp",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.190Z"
             }
           ],
           "isManual": false
@@ -1787,7 +1819,7 @@
           "email": "",
           "phone": "(11) 95351-9669",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Site desatualizado ou não responsivo (Não responsivo (sem viewport))",
           "source": "Agente Comercial",
@@ -1798,6 +1830,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.584Z"
+            },
+            {
+              "id": "act_1796721411190ozb",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.190Z"
             }
           ],
           "isManual": false
@@ -2370,6 +2408,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.585Z"
+            },
+            {
+              "id": "act_1796721411190bb4",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Proposta enviada] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.190Z"
             }
           ],
           "isManual": false
@@ -2755,7 +2799,7 @@
           "email": "",
           "phone": "(11) 97144-0298",
           "niche": "Gráfica",
-          "status": "negotiating",
+          "status": "lost",
           "value": 0,
           "notes": "Site existente (avaliar qualidade)",
           "source": "Agente Comercial",
@@ -2766,6 +2810,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Perdido). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.587Z"
+            },
+            {
+              "id": "act_1796721411190vkx",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Perdido] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.190Z"
             }
           ],
           "isManual": false
@@ -3426,6 +3476,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
+            },
+            {
+              "id": "act_1796721411192ub0",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Proposta enviada] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.192Z"
             }
           ],
           "isManual": false
@@ -3470,6 +3526,12 @@
               "type": "note",
               "description": "🤖 Lead importado do Agente Comercial AI (Proposta enviada). Projeção R$ 400.",
               "timestamp": "2026-10-26T20:57:03.590Z"
+            },
+            {
+              "id": "act_1796721411192v47",
+              "type": "note",
+              "description": "🤖 Sincronização Agente Comercial: Status [Proposta enviada] • Origem: Agente Comercial.",
+              "timestamp": "2026-12-08T09:16:51.192Z"
             }
           ],
           "isManual": false

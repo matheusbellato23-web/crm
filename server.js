@@ -102,12 +102,13 @@ const AGENTE_STATUS_MAP = {
     'interessado': 'interested',
     'interesse': 'interested',
     'interessado_previa': 'interested',
-    'qualificado': 'proposal',
-    'proposta': 'proposal',
-    'proposta enviada': 'proposal',
-    'proposal': 'proposal',
-    'aceite_previa': 'proposal',
-    'pergunta_preco': 'proposal',
+    // "Proposta Enviada" (proposal) é exclusivo para leads que já pediram e receberam preço e condições (gestão manual)
+    'qualificado': 'interested',
+    'proposta': 'contacted',
+    'proposta enviada': 'contacted',
+    'proposal': 'contacted',
+    'aceite_previa': 'interested',
+    'pergunta_preco': 'interested',
     'fechado': 'won',
     'won': 'won',
     'ganho': 'won',
@@ -272,7 +273,7 @@ function syncAtendenteLeadsCore(db, extraLeads = []) {
             if (lead.lossReason && !existing.lossReason) existing.lossReason = lead.lossReason;
             if (lead.bairro && !existing.bairro) existing.bairro = lead.bairro;
 
-            if (isHotOrInteresse && existing.status !== 'won') {
+            if (isHotOrInteresse && existing.status !== 'won' && existing.status !== 'proposal') {
                 if (existing.status !== targetStatus) {
                     existing.status = targetStatus;
                     changed = true;
