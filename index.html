@@ -3873,7 +3873,7 @@
     <div class="modal" id="conversionModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Venda Concluída! 🎉</h3>
+                <h3 id="conversionModalTitle">Venda Concluída! 🎉</h3>
                 <button class="btn-close" id="btnCloseConversionModal">
                     <i data-lucide="x"></i>
                 </button>
@@ -3881,7 +3881,8 @@
             <form id="conversionForm">
                 <input type="hidden" id="conversionContactId">
                 <div class="modal-body">
-                    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
+                    <div id="conversionExistingClientBanner" class="hidden" style="background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.35); border-left: 4px solid #7c3aed; border-radius: 8px; padding: 11px 14px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.45; color: var(--text-primary);"></div>
+                    <p id="conversionModalSubtitle" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;">
                         Parabéns pelo fechamento! Escolha o produto/serviço vendido para registrar o faturamento na aba de clientes da Web Co.
                     </p>
                     <div class="form-group">
@@ -3941,7 +3942,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" id="btnCancelConversionModal">Pular</button>
-                    <button type="submit" class="btn btn-primary">Adicionar a Clientes</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitConversionModal">Adicionar a Clientes</button>
                 </div>
             </form>
         </div>

@@ -5350,6 +5350,7 @@ function renderForecast(env) {
 }
 
 // Toggle segunda data ao selecionar condição 50%
+window.togglePartialDates = togglePartialDates;
 function togglePartialDates(val) {
     const row = document.getElementById('partialSecondDateRow');
     if (row) row.style.display = val === 'partial' ? 'grid' : 'none';
@@ -6429,9 +6430,16 @@ function renderKanban() {
                             <button type="button" class="btn-card-followup" onclick="event.stopPropagation(); openFollowUpModalForContact('${c.id}')" style="font-size:11px; padding:4px 9px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">
                                 <i data-lucide="calendar" style="width:12px;height:12px;"></i> Follow-up
                             </button>
-                            ${c.status !== 'won'
-                                ? `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" style="padding:4px 10px; font-size:11px; font-weight:700; border-radius:6px; border:1px solid #059669; background:rgba(5,150,105,0.1); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="user-check" style="width:12px;height:12px;"></i> Virar Cliente</button>`
-                                : `<span style="font-size:10.5px; font-weight:700; color:#059669; background:rgba(5,150,105,0.12); padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="check" style="width:11px;height:11px;"></i> Cliente</span>`}
+                            ${(() => {
+                                const alreadyClient = (typeof findExistingCustomersForContact === 'function') && findExistingCustomersForContact(c).exists;
+                                if (c.status === 'won') {
+                                    return `<span style="font-size:10.5px; font-weight:700; color:#059669; background:rgba(5,150,105,0.12); padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="check" style="width:11px;height:11px;"></i> Cliente</span>`;
+                                }
+                                if (alreadyClient) {
+                                    return `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" data-tip="Cliente já cadastrado na base — clique para adicionar este novo serviço à ficha dele" style="padding:4px 10px; font-size:11px; font-weight:700; border-radius:6px; border:1px solid #7c3aed; background:rgba(124,58,237,0.1); color:#7c3aed; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="plus-circle" style="width:12px;height:12px;"></i> Add Serviço</button>`;
+                                }
+                                return `<button type="button" class="btn-funnel-convert-cust" onclick="event.stopPropagation(); openConversionModal('${c.id}')" style="padding:4px 10px; font-size:11px; font-weight:700; border-radius:6px; border:1px solid #059669; background:rgba(5,150,105,0.1); color:#059669; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="user-check" style="width:12px;height:12px;"></i> Virar Cliente</button>`;
+                            })()}
                         </div>
                     </div>
                 `;
@@ -6553,9 +6561,16 @@ function renderKanban() {
                             <button type="button" class="kanban-mini-btn followup-btn" onclick="openFollowUpModalForContact('${c.id}')" data-tip="Follow-up">
                                 <i data-lucide="calendar" style="width:12px;height:12px;"></i>
                             </button>
-                            ${c.status !== 'won'
-                                ? `<button type="button" class="kanban-mini-btn convert-btn" onclick="openConversionModal('${c.id}')" data-tip="Virar Cliente"><i data-lucide="user-check" style="width:12px;height:12px;"></i></button>`
-                                : `<span style="font-size:10px; font-weight:700; color:#059669; background:rgba(5,150,105,0.12); padding:2px 6px; border-radius:5px;">Cliente</span>`}
+                            ${(() => {
+                                const alreadyClient = (typeof findExistingCustomersForContact === 'function') && findExistingCustomersForContact(c).exists;
+                                if (c.status === 'won') {
+                                    return `<span style="font-size:10px; font-weight:700; color:#059669; background:rgba(5,150,105,0.12); padding:2px 6px; border-radius:5px;">Cliente</span>`;
+                                }
+                                if (alreadyClient) {
+                                    return `<button type="button" class="kanban-mini-btn" onclick="openConversionModal('${c.id}')" data-tip="Cliente já cadastrado — adicionar serviço" style="color:#7c3aed; border-color:rgba(124,58,237,0.35); background:rgba(124,58,237,0.08);"><i data-lucide="plus-circle" style="width:12px;height:12px;"></i></button>`;
+                                }
+                                return `<button type="button" class="kanban-mini-btn convert-btn" onclick="openConversionModal('${c.id}')" data-tip="Virar Cliente"><i data-lucide="user-check" style="width:12px;height:12px;"></i></button>`;
+                            })()}
                             <span class="kanban-card-days" style="font-size:10.5px; margin-left:2px;">${getDaysSince(c.createdAt)}</span>
                         </div>
                     </div>
@@ -8686,6 +8701,81 @@ document.getElementById("productForm").addEventListener("submit", (e) => {
     renderAll();
 });
 
+// Helper: Detect if a contact/lead is ALREADY registered in env.customers (prevents duplicate clients!)
+function normalizeIdentityText(str) {
+    return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+}
+
+function normalizePhoneTail(phone) {
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.startsWith('55') && digits.length >= 12) digits = digits.slice(2);
+    return digits.length >= 8 ? digits.slice(-9) : '';
+}
+
+function findExistingCustomersForContact(contact) {
+    const env = getEnv();
+    const customers = (env && Array.isArray(env.customers)) ? env.customers : [];
+    const contacts = (env && Array.isArray(env.contacts)) ? env.contacts : [];
+    if (!contact || customers.length === 0) {
+        return { exists: false, matches: [], primary: null, servicesSummary: '' };
+    }
+
+    const cComp = normalizeIdentityText(contact.company);
+    const cName = normalizeIdentityText(contact.name);
+    const cBase = normalizeIdentityText(contact.expansionBaseClient);
+    const cPhone = normalizePhoneTail(contact.phone);
+
+    const isGenericCompany = !cComp || cComp === 'semempresa' || cComp === 'pessoafisica';
+
+    const matches = customers.filter(cust => {
+        if (!cust) return false;
+        // 1. Direct contactId link
+        if (contact.id && (cust.contactId === contact.id || (Array.isArray(cust.contactIds) && cust.contactIds.includes(contact.id)))) {
+            return true;
+        }
+        const custComp = normalizeIdentityText(cust.company);
+        const custName = normalizeIdentityText(cust.name);
+
+        // 2. Expansion base client link (e.g. Marta -> Lavras Noticias)
+        if (cBase && ((custComp && custComp === cBase) || (custName && custName === cBase))) {
+            return true;
+        }
+        // 3. Exact normalized company match
+        if (!isGenericCompany && custComp && custComp === cComp) {
+            return true;
+        }
+        // 4. Exact normalized name match (when company is missing or also matches)
+        if (cName && custName && custName === cName && (isGenericCompany || !custComp || custComp === cComp)) {
+            return true;
+        }
+        // 5. Phone match via customer's linked contact
+        if (cPhone && cust.contactId) {
+            const linked = contacts.find(x => x.id === cust.contactId);
+            if (linked && normalizePhoneTail(linked.phone) === cPhone) {
+                return true;
+            }
+        }
+        return false;
+    });
+
+    const primary = matches.length > 0 ? matches[0] : null;
+    const servicesSummary = matches
+        .map(m => `${m.productName || 'Serviço'} (${formatCurrency(m.value)}${m.type === 'monthly' ? '/mês' : ''})`)
+        .join(', ');
+
+    return {
+        exists: matches.length > 0,
+        matches,
+        primary,
+        servicesSummary
+    };
+}
+window.findExistingCustomersForContact = findExistingCustomersForContact;
+
 // Conversion Modal triggers
 function openConversionModal(contactId) {
     const env = getEnv();
@@ -8694,6 +8784,47 @@ function openConversionModal(contactId) {
 
     document.getElementById("conversionContactId").value = c.id;
     
+    // Check if client already exists in Customers base!
+    const existingInfo = findExistingCustomersForContact(c);
+    const bannerEl = document.getElementById("conversionExistingClientBanner");
+    const titleEl = document.getElementById("conversionModalTitle");
+    const subEl = document.getElementById("conversionModalSubtitle");
+    const submitBtn = document.getElementById("btnSubmitConversionModal");
+
+    if (existingInfo.exists && existingInfo.primary) {
+        const displayLabel = existingInfo.primary.company && existingInfo.primary.company !== existingInfo.primary.name
+            ? `${existingInfo.primary.name} — ${existingInfo.primary.company}`
+            : (existingInfo.primary.company || existingInfo.primary.name);
+        if (bannerEl) {
+            bannerEl.innerHTML = `
+                <div style="display:flex; align-items:flex-start; gap:8px;">
+                    <span style="font-size:15px; line-height:1.2;">⚠️</span>
+                    <div>
+                        <strong style="color:#7c3aed; display:block; margin-bottom:2px;">Cliente já cadastrado na carteira: ${displayLabel}</strong>
+                        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:4px;">
+                            <strong>Serviços atuais:</strong> ${existingInfo.servicesSummary || 'Serviço cadastrado'}
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted);">
+                            Ao confirmar, o novo serviço será <strong>vinculado à ficha já existente</strong> (sem duplicar o cliente).
+                        </div>
+                    </div>
+                </div>
+            `;
+            bannerEl.classList.remove("hidden");
+        }
+        if (titleEl) titleEl.textContent = "Adicionar Serviço a Cliente Existente 🚀";
+        if (subEl) subEl.textContent = "Selecione o novo produto/serviço fechado para vincular à ficha deste cliente (Expansão / Upsell).";
+        if (submitBtn) submitBtn.textContent = "Vincular Serviço ao Cliente";
+    } else {
+        if (bannerEl) {
+            bannerEl.innerHTML = "";
+            bannerEl.classList.add("hidden");
+        }
+        if (titleEl) titleEl.textContent = "Venda Concluída! 🎉";
+        if (subEl) subEl.textContent = "Parabéns pelo fechamento! Escolha o produto/serviço vendido para registrar o faturamento na aba de clientes da Web Co.";
+        if (submitBtn) submitBtn.textContent = "Adicionar a Clientes";
+    }
+
     const select = document.getElementById("conversionProduct");
     let targetProduct = null;
     if (c.productId) {
@@ -8735,6 +8866,7 @@ function openConversionModal(contactId) {
 
     document.getElementById("conversionModal").classList.add("active");
 }
+window.openConversionModal = openConversionModal;
 
 document.getElementById("btnCloseConversionModal").addEventListener("click", () => {
     document.getElementById("conversionModal").classList.remove("active");
@@ -8773,6 +8905,24 @@ document.getElementById("conversionForm").addEventListener("submit", (e) => {
     const product = env.products.find(p => p.id === productId);
 
     if (contact && product) {
+        const existingInfo = findExistingCustomersForContact(contact);
+        const canonicalName = existingInfo.primary ? existingInfo.primary.name : contact.name;
+        const canonicalCompany = existingInfo.primary ? (existingInfo.primary.company || contact.company) : contact.company;
+        const canonicalContactId = existingInfo.primary && existingInfo.primary.contactId ? existingInfo.primary.contactId : contact.id;
+
+        // Guard against adding an identical already-active service for the same client
+        const duplicateCore = existingInfo.matches.find(m =>
+            m.status !== 'inactive' &&
+            normalizeIdentityText(m.productName) === normalizeIdentityText(product.name) &&
+            m.type === billingType
+        );
+        if (duplicateCore) {
+            const proceed = confirm(
+                `⚠️ Atenção: O cliente "${canonicalCompany || canonicalName}" JÁ possui o serviço ativo "${duplicateCore.productName}" (${formatCurrency(duplicateCore.value)}).\n\nDeseja realmente adicionar outro serviço idêntico?`
+            );
+            if (!proceed) return;
+        }
+
         contact.status = "won";
         contact.value = finalPrice;
         if (convSource) contact.source = convWinDetail && convSource === 'Indicação' ? `Indicação (${convWinDetail})` : convSource;
@@ -8804,9 +8954,9 @@ document.getElementById("conversionForm").addEventListener("submit", (e) => {
             // Add to Customers list
             const newCust = {
                 id: "cust_" + Date.now() + suffix,
-                contactId: contact.id,
-                name: contact.name,
-                company: contact.company,
+                contactId: canonicalContactId,
+                name: canonicalName,
+                company: canonicalCompany,
                 niche: contact.niche || "Outro",
                 productName: prodName,
                 value: val,
@@ -8863,15 +9013,30 @@ document.getElementById("conversionForm").addEventListener("submit", (e) => {
             });
         }
 
-        // Addons
+        // Addons (skip if existing client already has this exact active recurring addon)
         document.querySelectorAll(".conversion-addon-checkbox:checked").forEach((cb, idx) => {
             const addProd = env.products.find(p => p.id === cb.value);
             if (addProd) {
-                registerItem(addProd.name, addProd.price, addProd.type, `-add${idx}`);
+                const alreadyHasAddon = existingInfo.matches.some(m =>
+                    m.status !== 'inactive' &&
+                    normalizeIdentityText(m.productName) === normalizeIdentityText(addProd.name) &&
+                    m.type === addProd.type
+                );
+                if (!alreadyHasAddon) {
+                    registerItem(addProd.name, addProd.price, addProd.type, `-add${idx}`);
+                }
             }
         });
 
         saveState();
+        if (typeof showToast === 'function') {
+            showToast(
+                existingInfo.exists
+                    ? `✅ Novo serviço vinculado ao cliente existente "${canonicalCompany || canonicalName}"!`
+                    : `🎉 Cliente "${canonicalCompany || canonicalName}" criado com sucesso!`,
+                'success'
+            );
+        }
     }
 
     document.getElementById("conversionModal").classList.remove("active");
@@ -12189,12 +12354,32 @@ window.addEventListener("DOMContentLoaded", () => {
                     cust.documentUrl = documentUrl;
                 }
             } else {
+                // Duplicate customer/service guard on manual creation
+                const manualExisting = findExistingCustomersForContact({
+                    id: contactId,
+                    name,
+                    company
+                });
+                if (manualExisting.exists) {
+                    const dupSvc = manualExisting.matches.find(m =>
+                        m.status !== 'inactive' &&
+                        normalizeIdentityText(m.productName) === normalizeIdentityText(productName) &&
+                        m.type === billingType
+                    );
+                    if (dupSvc) {
+                        const okDup = confirm(`⚠️ O cliente "${manualExisting.primary.company || manualExisting.primary.name}" já está cadastrado com o serviço ativo "${dupSvc.productName}" (${formatCurrency(dupSvc.value)}).\n\nDeseja realmente cadastrar uma segunda vez?`);
+                        if (!okDup) return;
+                    }
+                }
+                const resolvedName = manualExisting.primary ? manualExisting.primary.name : name;
+                const resolvedCompany = manualExisting.primary ? (manualExisting.primary.company || company) : company;
+
                 const newCust = {
                     id: "cust_" + Date.now(),
                     contactIds: contactIds,
-                    contactId: contactId || null,
-                    name: name,
-                    company: company,
+                    contactId: contactId || (manualExisting.primary ? manualExisting.primary.contactId : null),
+                    name: resolvedName,
+                    company: resolvedCompany,
                     niche: niche,
                     productIds: [...productIds],
                     productName: productName,
